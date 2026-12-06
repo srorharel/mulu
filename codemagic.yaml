@@ -49,6 +49,10 @@ workflows:
           [ -n "$VITE_SUPABASE_URL" ]       || { echo "Missing VITE_SUPABASE_URL - add it to the mulu_env group in Codemagic"; exit 1; }
           [ -n "$VITE_SUPABASE_ANON_KEY" ]  || { echo "Missing VITE_SUPABASE_ANON_KEY - add it to the mulu_env group in Codemagic"; exit 1; }
           [ -n "$VITE_ENABLE_INAPP_CALLS" ] || { echo "Missing VITE_ENABLE_INAPP_CALLS - add it to the mulu_env group in Codemagic"; exit 1; }
+          # Secret values can't be read back in the Codemagic UI, so prove the key works:
+          # Supabase Auth answers 200 for the project's real anon key and 401 for anything else.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$VITE_SUPABASE_URL/auth/v1/settings" -H "apikey: $VITE_SUPABASE_ANON_KEY")
+          [ "$code" = "200" ] || { echo "Supabase rejected VITE_SUPABASE_ANON_KEY (HTTP $code) - re-paste it in the mulu_env group"; exit 1; }
       - name: Install npm dependencies
         script: npm ci
       - name: Build web bundle + sync iOS
@@ -96,6 +100,10 @@ workflows:
           [ -n "$VITE_SUPABASE_URL" ]       || { echo "Missing VITE_SUPABASE_URL - add it to the mulu_env group in Codemagic"; exit 1; }
           [ -n "$VITE_SUPABASE_ANON_KEY" ]  || { echo "Missing VITE_SUPABASE_ANON_KEY - add it to the mulu_env group in Codemagic"; exit 1; }
           [ -n "$VITE_ENABLE_INAPP_CALLS" ] || { echo "Missing VITE_ENABLE_INAPP_CALLS - add it to the mulu_env group in Codemagic"; exit 1; }
+          # Secret values can't be read back in the Codemagic UI, so prove the key works:
+          # Supabase Auth answers 200 for the project's real anon key and 401 for anything else.
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$VITE_SUPABASE_URL/auth/v1/settings" -H "apikey: $VITE_SUPABASE_ANON_KEY")
+          [ "$code" = "200" ] || { echo "Supabase rejected VITE_SUPABASE_ANON_KEY (HTTP $code) - re-paste it in the mulu_env group"; exit 1; }
       - name: Install npm dependencies
         script: npm ci
       - name: Build web bundle + sync Android

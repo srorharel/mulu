@@ -90,7 +90,8 @@ Companions: `STORE_COMPLIANCE.md` (policy reasoning), `STORE_LISTING.md` (copy),
 ## 4. Apple — App Store Connect (hard blockers, account-side)
 
 - [x] Apple Developer Program enrollment — **approved (Dec 2026), individual** (seller "Harel Sror").
-      Codemagic app `sparklego` is connected (GitHub) with `codemagic.yaml` detected.
+      Codemagic app **`MULU`** (renamed from `sparklego`, repo URL synced to `github.com/srorharel/mulu`)
+      is connected with `codemagic.yaml` detected.
 - [ ] Codemagic env group **`mulu_env`** (VITE_SUPABASE_URL / _ANON_KEY, VITE_ENABLE_INAPP_CALLS=true,
       VITE_ENABLE_PAYMENTS=false) — `.env` is gitignored; without it the iOS build has no backend.
 - [ ] Codemagic code signing: Apple Distribution certificate + App Store profile for `com.muluwash.app`.

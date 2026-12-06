@@ -22,6 +22,11 @@ support-app/android/key.properties
 *.jks
 *.keystore
 
+# Apple private keys (App Store Connect API / APNs AuthKey_*.p8) and iOS signing certs — NEVER commit
+*.p8
+*.p12
+*.mobileprovision
+
 # Release build artifacts (store uploads)
 wash-release.aab
 wash-support-release.aab
