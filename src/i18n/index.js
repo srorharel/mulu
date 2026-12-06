@@ -9,8 +9,9 @@ import { supabase, isSupabaseConfigured } from '../lib/supabase.js'
 // v2 (Jun 2026): deliberately a NEW key with NO migration from 'wash_locale' /
 // 'sparklego_locale'. Devices from the SparkleGo era have 'en' persisted by the
 // old default — importing it kept whole devices in English forever (and
-// syncLocale would push 'en' back onto the profile). One-time reset: every
-// device starts in Hebrew; choosing English in settings writes the v2 key.
+// syncLocale would push 'en' back onto the profile). One-time reset: devices
+// re-resolve from the phone's language (see resolveInitialLocale); choosing a
+// language in settings writes the v2 key.
 export const LOCALE_STORAGE_KEY = 'wash_locale_v2'
 
 try {
@@ -18,12 +19,33 @@ try {
   localStorage.removeItem('wash_locale')
 } catch { /* private browsing — ignore */ }
 
+// First launch (no stored choice): follow the phone's language — an English
+// phone opens in English instead of forcing a Hebrew-only user through a Hebrew
+// Settings menu to find the toggle. Hebrew ('he', or legacy 'iw') and anything
+// that isn't English fall back to Hebrew. The detected value is persisted as the
+// device choice so AuthContext.syncLocale pushes it onto the profile instead of
+// flipping the UI back to the profile's 'he' default right after sign-up.
+// Skipped under Vitest: jsdom reports 'en-US' and the suites assert Hebrew copy.
+export function detectDeviceLocale(langs) {
+  for (const raw of langs ?? []) {
+    const base = String(raw).toLowerCase().split('-')[0]
+    if (base === 'he' || base === 'iw') return 'he'
+    if (base === 'en') return 'en'
+  }
+  return 'he'
+}
+
 function resolveInitialLocale() {
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY)
     if (stored === 'he' || stored === 'en') return stored
   } catch { /* localStorage blocked */ }
-  return 'he'
+  if (import.meta.env.VITEST || typeof navigator === 'undefined') return 'he'
+  const detected = detectDeviceLocale(
+    navigator.languages?.length ? navigator.languages : [navigator.language],
+  )
+  try { localStorage.setItem(LOCALE_STORAGE_KEY, detected) } catch { /* private browsing */ }
+  return detected
 }
 
 i18n

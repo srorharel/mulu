@@ -10,10 +10,15 @@ export function useLocale() {
     () => i18n.language === 'he' ? 'he' : 'en'
   )
 
+  // Track the active i18n language, not profile.locale: on first launch the
+  // device language wins and AuthContext.syncLocale only writes it to the DB,
+  // so the in-memory profile can still say 'he' while the UI is English.
   useEffect(() => {
-    if (!profile) return
-    setLocaleState(profile.locale ?? (i18n.language === 'he' ? 'he' : 'en'))
-  }, [profile?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+    const onChange = (lng) => setLocaleState(lng === 'he' ? 'he' : 'en')
+    onChange(i18n.language)
+    i18n.on('languageChanged', onChange)
+    return () => i18n.off('languageChanged', onChange)
+  }, [profile?.id])
 
   async function setLocale(lang) {
     setLocaleState(lang)

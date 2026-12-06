@@ -115,12 +115,49 @@ User-to-user chat exists (consumer↔washer + support), **with Report + Block mo
 
 ## 7. App Review notes (paste into Apple "App Review Information" + Google testing instructions)
 
+Demo accounts are created/refreshed with `node scripts/seed-review-accounts.mjs` (confirmed present in prod 2026-12-06). Do not paste that line into the store form.
+
+**Apple version** (iOS push isn't wired yet, so it is NOT listed; Holon-only service needs the location note + a demo video because the reviewer is outside Israel). Replace `[VIDEO LINK]` with an unlisted video of the full flow before submitting, and confirm the Holon-address tip works on the TestFlight build:
+
 ```
 MULU is a two-sided, on-demand mobile car-wash marketplace (Israel).
 A consumer books a wash to their car's location; a verified washer travels
 to the car, washes it, and uploads before/after photos.
 
-DEMO ACCOUNTS (run scripts/seed-review-accounts.mjs to create/refresh):
+DEMO ACCOUNTS:
+  Consumer: review.consumer@muluwash.com / MuluReview!2026
+  Washer (pre-approved): review.washer@muluwash.com / MuluReview!2026
+
+LOCATION: MULU currently operates only in Holon, Israel.
+  • Consumer: on the booking screen, open the location and type an address
+    in Holon (for example "Sokolov 10, Holon") to book from outside Israel.
+  • Washer: jobs are shown only within 15 km of the washer's GPS position and
+    arrival is confirmed within 100 m of the car, so the washer side cannot be
+    completed from outside Israel. Full flow on video (book, accept, arrive,
+    before/after photos, complete): [VIDEO LINK]
+
+NATIVE FEATURES (this is not a website wrapper):
+  • Camera: capture before/after and washer verification photos
+  • GPS/location: washer-to-job matching, live tracking, 100 m arrival check
+
+PAYMENTS: MULU sells a real-world physical service (a car wash) consumed
+outside the app, so payment is handled outside in-app purchase (per Apple
+3.1.3(e)). No digital goods are sold.
+
+UGC: in-app chat includes Report + Block; support agents triage reports.
+
+Account deletion: in-app (Settings → Delete account) and at
+https://muluwash.com/account/delete.
+```
+
+**Google version** (as submitted; Android push works):
+
+```
+MULU is a two-sided, on-demand mobile car-wash marketplace (Israel).
+A consumer books a wash to their car's location; a verified washer travels
+to the car, washes it, and uploads before/after photos.
+
+DEMO ACCOUNTS:
   Consumer: review.consumer@muluwash.com / MuluReview!2026
   Washer (pre-approved): review.washer@muluwash.com / MuluReview!2026
 
@@ -146,5 +183,4 @@ https://muluwash.com/account/delete.
 
 ## 8. Assets still needed (produce separately)
 - **Google Play:** app icon 512×512, feature graphic 1024×500, ≥2 phone screenshots (+ 7" / 10" tablet if you keep tablet support).
-- **Apple:** 1024×1024 marketing icon (from the new app icon), iPhone 6.7" + 6.5" screenshots (+ iPad if supported).
-- Decide **iPhone-only vs iPad** (Info.plist currently allows iPad orientations).
+- **Apple:** 1024×1024 marketing icon (`store-assets/icon-1024.png`), iPhone screenshots (`store-assets/0*.png`, 1290×2796 — fits the 6.7"/6.9" slot). **iPhone-only** (decided; no iPad screenshots needed).

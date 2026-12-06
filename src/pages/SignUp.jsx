@@ -470,7 +470,7 @@ export default function SignUp({ role = 'consumer' }) {
                     {showConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
-                {errors.confirmPassword && <p className="field-error">{errors.confirmPassword.message}</p>}
+                {errors.confirmPassword && <p className="field-error">{t(errors.confirmPassword.message)}</p>}
               </div>
 
               {/* Terms & privacy consent — required before account creation */}

@@ -168,6 +168,28 @@ describe('SignUp — duplicate phone', () => {
     expect(checkPhoneAvailable).not.toHaveBeenCalled()
     expect(signUp).not.toHaveBeenCalled()
   })
+
+  // M-01: the mismatch error rendered the raw key "validation.passwordsDoNotMatch".
+  it('shows a translated sentence (not the raw key) when the passwords differ', async () => {
+    const signUp = vi.fn()
+    auth.current = { signUp, checkPhoneAvailable: vi.fn(() => Promise.resolve(true)) }
+    const user = userEvent.setup()
+    render(<SignUp role="consumer" />, { wrapper })
+
+    await user.type(screen.getByPlaceholderText('Avi Cohen'), 'Test User')
+    await user.type(screen.getByPlaceholderText('050-0000000'), '0501234567')
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'new@user.com')
+    await user.type(screen.getByPlaceholderText('8+ characters'), 'password123')
+    await user.type(screen.getByPlaceholderText('Repeat your password'), 'password999')
+    await user.click(screen.getByRole('checkbox'))
+    await user.click(screen.getByRole('button', { name: /Create account/i }))
+
+    await waitFor(() => {
+      expect(screen.getByText("Passwords don't match")).toBeInTheDocument()
+    })
+    expect(screen.queryByText('validation.passwordsDoNotMatch')).not.toBeInTheDocument()
+    expect(signUp).not.toHaveBeenCalled()
+  })
 })
 
 describe('ForgotPassword', () => {

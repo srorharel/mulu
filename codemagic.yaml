@@ -6,6 +6,13 @@
 #      Name it exactly "MULU ASC API Key" (referenced under integrations: below).
 #   2. App Store Connect: create the app with bundle id  com.muluwash.app
 #      and enable the *Push Notifications* capability on that App ID, plus an APNs key.
+#  App settings (BOTH workflows — .env is gitignored, so the cloud build can't see it):
+#   A. Team settings > Environment variables: create a group named exactly "mulu_env"
+#      with the same values as your local .env (mark the key as Secret):
+#        VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY,
+#        VITE_ENABLE_INAPP_CALLS=true, VITE_ENABLE_PAYMENTS=false
+#      Without it the app builds with no backend; the "Check app settings" step
+#      below fails the build early instead of shipping a broken app.
 #  Android / Play:
 #   3. Code signing identities > Android keystores: upload your upload keystore
 #      (the android/app/mulu-upload.jks from key.properties.example) with reference
@@ -30,10 +37,18 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.muluwash.app
+      groups:
+        - mulu_env            # VITE_SUPABASE_* + feature flags (see setup step A)
       vars:
         XCODE_PROJECT: "ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"
     scripts:
+      - name: Check app settings (mulu_env)
+        script: |
+          # Vite inlines these at build time; empty = an app with no backend.
+          [ -n "$VITE_SUPABASE_URL" ]       || { echo "Missing VITE_SUPABASE_URL - add it to the mulu_env group in Codemagic"; exit 1; }
+          [ -n "$VITE_SUPABASE_ANON_KEY" ]  || { echo "Missing VITE_SUPABASE_ANON_KEY - add it to the mulu_env group in Codemagic"; exit 1; }
+          [ -n "$VITE_ENABLE_INAPP_CALLS" ] || { echo "Missing VITE_ENABLE_INAPP_CALLS - add it to the mulu_env group in Codemagic"; exit 1; }
       - name: Install npm dependencies
         script: npm ci
       - name: Build web bundle + sync iOS
@@ -73,8 +88,14 @@ workflows:
       android_signing:
         - mulu_keystore
       groups:
+        - mulu_env            # VITE_SUPABASE_* + feature flags (see setup step A)
         - google_play         # provides GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (optional)
     scripts:
+      - name: Check app settings (mulu_env)
+        script: |
+          [ -n "$VITE_SUPABASE_URL" ]       || { echo "Missing VITE_SUPABASE_URL - add it to the mulu_env group in Codemagic"; exit 1; }
+          [ -n "$VITE_SUPABASE_ANON_KEY" ]  || { echo "Missing VITE_SUPABASE_ANON_KEY - add it to the mulu_env group in Codemagic"; exit 1; }
+          [ -n "$VITE_ENABLE_INAPP_CALLS" ] || { echo "Missing VITE_ENABLE_INAPP_CALLS - add it to the mulu_env group in Codemagic"; exit 1; }
       - name: Install npm dependencies
         script: npm ci
       - name: Build web bundle + sync Android

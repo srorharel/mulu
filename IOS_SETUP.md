@@ -17,17 +17,19 @@ The `ios/` target is already scaffolded and committed. Web assets (`ios/App/App/
 - `codemagic.yaml` has an `ios-release` workflow (build IPA → TestFlight) and an `android-release` workflow (signed AAB).
 
 ## 2. Apple-side setup (you, once)
-1. **Enroll** in the Apple Developer Program — as an **organization** (needs a D‑U‑N‑S number), to match the business listing. ($99/yr.)
-2. In **App Store Connect**, create the app with bundle id `com.muluwash.app`.
+1. ~~**Enroll** in the Apple Developer Program~~ — **DONE (approved by Dec 2026) as an *individual*** → the App Store lists **"Harel Sror"** as the seller. (The web checkout kept silently cancelling the $99 order; paying via the **Apple Developer app on iPhone** is what worked. Apple support can convert individual → organization later if needed.)
+2. Register the App ID `com.muluwash.app` (Certificates, Identifiers & Profiles → Identifiers), then in **App Store Connect** create the app with that bundle id (primary language Hebrew).
 3. On the **App ID** (Certificates, Identifiers & Profiles), enable the **Push Notifications** capability.
 4. Create an **APNs Auth Key** (`.p8`) — needed for push (and later for FCM, see §5).
 5. Fill the **App Privacy** form using `STORE_COMPLIANCE.md §5` (no tracking; all data "linked to you", used for app functionality/support).
 6. Prepare **screenshots** at the required iPhone sizes (and iPad if you keep iPad support — Info.plist currently allows iPad orientations; decide if you support iPad or set it iPhone-only).
 
 ## 3. Codemagic setup (you, once — in the Codemagic UI)
-1. **Teams → Integrations → App Store Connect:** add an API key (Issuer ID, Key ID, `.p8`). Name it **`MULU ASC API Key`** (referenced in `codemagic.yaml`).
-2. Connect the repo, pick the `ios-release` workflow, and run it. With the App Store Connect integration + `ios_signing: { distribution_type: app_store, bundle_identifier: com.muluwash.app }`, Codemagic fetches/creates the signing cert + provisioning profile automatically.
-3. Successful builds upload to **TestFlight** (`submit_to_testflight: true`). Install via the TestFlight app to test on a real iPhone (your no-Mac test path).
+1. **Teams → Integrations → App Store Connect:** add an API key (Issuer ID, Key ID, `.p8`). Name it **`MULU ASC API Key`** (referenced in `codemagic.yaml`). Create the key in App Store Connect → Users and Access → Integrations; the `.p8` downloads **only once**.
+2. **Environment variables → group `mulu_env`** (required — `.env` is gitignored, so the cloud build can't see it): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Secret), `VITE_ENABLE_INAPP_CALLS=true`, `VITE_ENABLE_PAYMENTS=false` — same values as your local `.env`. The workflow's first step fails the build if they're missing, rather than shipping an app with no backend.
+3. **Code signing identities:** create an **Apple Distribution certificate** and an **App Store provisioning profile** for `com.muluwash.app`, so `ios_signing` / `xcode-project use-profiles` find a match (otherwise: "No matching profiles found").
+4. Connect the repo, pick the `ios-release` workflow, and run it. **Codemagic builds from GitHub `main`** — push local changes first.
+5. Successful builds upload to **TestFlight** (`submit_to_testflight: true`). Install via the TestFlight app to test on a real iPhone (your no-Mac test path).
 
 For Android in the same file (`android-release`): upload your upload keystore under **Code signing identities → Android keystores** with reference name **`mulu_keystore`**.
 
@@ -74,11 +76,14 @@ npx cap sync ios
 Then commit `ios/` changes and let Codemagic build.
 
 ## 7. Remaining iOS checklist
-- [ ] Apple Developer org enrollment + D‑U‑N‑S
-- [ ] App Store Connect app (`com.muluwash.app`) + Push Notifications capability + APNs key
+- [x] Apple Developer enrollment (individual — seller "Harel Sror")
+- [ ] App ID + App Store Connect app (`com.muluwash.app`)
 - [ ] Codemagic App Store Connect API key integration (`MULU ASC API Key`)
+- [ ] Codemagic env group `mulu_env` (Supabase URL/key + flags)
+- [ ] Codemagic distribution certificate + App Store provisioning profile
 - [ ] First `ios-release` build → TestFlight, install + smoke-test on iPhone
-- [ ] FCM↔APNs bridging (§5) so iOS push delivers
-- [ ] iOS app icon set + launch screen + screenshots
-- [ ] App Privacy form (§5 of STORE_COMPLIANCE.md), demo accounts, App Review notes
-- [ ] Decide iPhone-only vs iPad support
+- [ ] App Review risks: scaffold checkout placeholder ("כאן ייטען עמוד הסליקה המאובטח", Guideline 2.1) + demo video of the washer flow (reviewer is outside Holon) — see STORE_LISTING.md §7
+- [ ] App Privacy form (STORE_LISTING.md §5), age rating, availability Israel-only, review notes (Apple version, §7)
+- [ ] Later: Push Notifications capability + APNs key + FCM↔APNs bridging (§5) so iOS push delivers
+- [x] iOS app icon set + launch screen + screenshots (`store-assets/`)
+- [x] iPhone-only (`TARGETED_DEVICE_FAMILY = 1`)

@@ -43,10 +43,13 @@ Companions: `STORE_COMPLIANCE.md` (policy reasoning), `STORE_LISTING.md` (copy),
 
 ## 3. Google Play Console
 
-> Status 2026-07-06: developer account created, identity verification pending.
+> Status 2026-07-06: account verified (MULU L.T.D, personal, id 9088155433857799255). App created
+> (`com.muluwash.app`, Hebrew, free). AAB 1321424 LIVE on **Internal testing** with tester list
+> "MULU internal testers" (srorharel26@ + muluwash@). Opt-in:
+> https://play.google.com/apps/internaltest/4701566763001251966
 
-- [ ] Create the app (Auto & Vehicles category), default language Hebrew.
-- [ ] **App signing:** enroll in Play App Signing on first AAB upload.
+- [x] Create the app — done 2026-07-06 (category set later in store settings).
+- [x] **App signing:** enrolled in Play App Signing at app creation.
 - [ ] **Data safety** form — use `STORE_DATA_SAFETY.md §A` (Payment-info row pending §6).
 - [ ] **Content rating** (IARC) questionnaire — declare UGC + report/block (expect Teen).
 - [ ] **Target audience**, **Ads = No**, **News = No**.
@@ -54,15 +57,43 @@ Companions: `STORE_COMPLIANCE.md` (policy reasoning), `STORE_LISTING.md` (copy),
 - [ ] **Privacy Policy** URL: `https://muluwash.com/legal/privacy`.
 - [ ] Store listing copy from `STORE_LISTING.md`; upload graphics (§5).
 - [ ] App access / testing instructions: review demo accounts (§7).
-- [ ] Upload `wash-release.aab` to **Internal testing** → verify → promote to Production.
+- [x] Upload AAB to **Internal testing** — done 2026-07-06 (`Mulu-release.aab` 1321424, published, testers attached).
+- [x] **ALL console forms done (2026-07-06/07):** privacy policy, App access (demo accounts),
+      Ads=No, content rating (IARC, submitted), target audience 18+, Data safety (via CSV import,
+      all 10 data types, no sharing, deletion URLs), advertising ID=No, government=No,
+      financial features=none, health=none, store settings (category **מכוניות וכלי רכב** + contact
+      support@muluwash.com / +972523008350 / muluwash.com), listing text (he) saved as draft.
+      **NB: the category silently reverted once and had to be re-saved 2026-07-07 — re-verify it stuck.**
+- [ ] **User: upload 8 graphics** to the main store listing (staged in Downloads/mulu-store-assets):
+      play-icon-512, play-feature-1024x500 (חולון removed), 5 screenshots (01-05, חולון removed from 01+02).
+      Then שמירה on the listing.
+- [x] **✅ GOOGLE REVIEW APPROVED — PUBLISHED 2026-07-09.** The Alpha closed-testing track is **פעיל /
+      ACTIVE**: latest version 1321424 (1.0.0), 1 country (Israel). Submitted 2026-07-07 (13 changes:
+      store listing + data safety + closed release), approved within ~2 days. No pending changes.
+      Track id 4699526643500741399. Release notes needed `<iw-IL>...</iw-IL>` tags (not he-IL).
+      Share/install link for testers: `https://play.google.com/store/apps/details?id=com.muluwash.app`
+- [x] **Testers switched to Google Groups mode 2026-07-09** (was email-list, which required pasting each
+      address). Group: **`mulu-testers@googlegroups.com`** (created under muluwash@gmail.com, "anyone can
+      join"). Change submitted to review. Now anyone who joins the group gets tester access automatically —
+      no console edits per person.
+- [ ] **⚠ HARD GATE remaining — production access (personal account):** needs **≥12 testers × ≥14
+      consecutive days** on the closed track. **USER: recruit 12 people** → they join the Google Group,
+      then opt in at `https://play.google.com/apps/testing/com.muluwash.app` and keep the app installed
+      14 days. Recruiting channels: r/AndroidClosedTesting, r/googleplaytesting, Telegram/Discord
+      "closed testing exchange" groups, paid tester services (~$20-60), Israeli dev FB groups.
+      ⚠ Do NOT use fake/self-created accounts — detectable, risks account termination.
+      Alternative worth one support ticket: MULU L.T.D is a real registered company — **organization
+      accounts are EXEMPT from this rule**; ask Play support whether the personal account can convert.
 
 ---
 
 ## 4. Apple — App Store Connect (hard blockers, account-side)
 
-- [~] Apple Developer Program enrollment — paid, approval pending (2026-07-06). Codemagic app
-      `sparklego` is connected (GitHub) with `codemagic.yaml` detected; only the ASC API key +
-      ASC app creation remain once Apple approves.
+- [x] Apple Developer Program enrollment — **approved (Dec 2026), individual** (seller "Harel Sror").
+      Codemagic app `sparklego` is connected (GitHub) with `codemagic.yaml` detected.
+- [ ] Codemagic env group **`mulu_env`** (VITE_SUPABASE_URL / _ANON_KEY, VITE_ENABLE_INAPP_CALLS=true,
+      VITE_ENABLE_PAYMENTS=false) — `.env` is gitignored; without it the iOS build has no backend.
+- [ ] Codemagic code signing: Apple Distribution certificate + App Store profile for `com.muluwash.app`.
 - [ ] Create app in ASC with bundle id `com.muluwash.app`.
 - [ ] Codemagic → add App Store Connect API key integration named exactly **`MULU ASC API Key`**.
 - [ ] (For push later) Enable Push Notifications capability + APNs key on the App ID.
