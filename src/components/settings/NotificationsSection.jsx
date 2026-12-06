@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Capacitor } from '@capacitor/core'
 import { PushNotifications } from '@capacitor/push-notifications'
-import { App } from '@capacitor/app'
 import { Play } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../ui/Toast.jsx'
 import { getOsPermissionState, nativePushSupported } from '../../lib/notifications.js'
+import { openAppNotificationSettings } from '../../lib/appSettings.js'
 
 const SOUNDS = ['chirp', 'chime', 'bell', 'gentle']
 
@@ -77,10 +77,12 @@ function NotificationsSectionInner() {
   }
 
   async function handleOpenSettings() {
-    const url = Capacitor.getPlatform() === 'android'
-      ? 'package:com.muluwash.app'
-      : 'app-settings:'
-    await App.openUrl({ url })
+    try {
+      await openAppNotificationSettings()
+    } catch (e) {
+      console.error('[MULU-NOTIF] could not open app settings', e)
+      showToast(t('notifications.openSettingsError'), 'error')
+    }
   }
 
   async function saveEnabled(enabled) {

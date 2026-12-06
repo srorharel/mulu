@@ -1005,6 +1005,7 @@
     "title": "Notifications",
     "osDenied": "Notifications are disabled in your phone settings",
     "osDeniedAction": "Open Settings",
+    "openSettingsError": "Couldn't open settings. Go to Settings > Apps > MULU > Notifications",
     "osPrompt": "Receive a notification when your wash is ready and when there are updates",
     "osPromptAction": "Enable notifications",
     "webOnly": "Install the MULU app to receive notifications",
