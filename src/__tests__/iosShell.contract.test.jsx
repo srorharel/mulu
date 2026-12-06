@@ -67,6 +67,51 @@ describe('iOS native shell settings', () => {
   })
 })
 
+// iOS 27 stops apps built with the iOS 27 SDK at launch unless they adopt the
+// UIScene lifecycle (TestFlight build 1.0 (3) crashed on open on iOS 27.0.1).
+// Capacitor 8.5+ supports it; the app project needs the 3 pieces below.
+describe('iOS UIScene lifecycle (required by the iOS 27 SDK)', () => {
+  it('@capacitor/ios and @capacitor/cli are >= 8.5 (SceneDelegateProxy)', () => {
+    const pkg = JSON.parse(read('package.json'))
+    for (const name of ['@capacitor/ios', '@capacitor/cli', '@capacitor/core']) {
+      const spec = pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]
+      const [maj, min] = spec.replace(/^[^\d]*/, '').split('.').map(Number)
+      expect(maj > 8 || (maj === 8 && min >= 5), `${name} ${spec}`).toBe(true)
+    }
+  })
+
+  it('Info.plist declares a single-scene manifest with SceneDelegate and no scene storyboard', () => {
+    const plist = read('ios/App/App/Info.plist')
+    expect(plist).toMatch(/<key>UIApplicationSceneManifest<\/key>/)
+    expect(plist).toMatch(/<key>UIApplicationSupportsMultipleScenes<\/key>\s*<false\/>/)
+    expect(plist).toMatch(/<key>UISceneDelegateClassName<\/key>\s*<string>\$\(PRODUCT_MODULE_NAME\)\.SceneDelegate<\/string>/)
+    // SceneDelegate builds the window in code; a scene storyboard would create a 2nd bridge VC.
+    expect(plist).not.toMatch(/UISceneStoryboardFile/)
+  })
+
+  it('SceneDelegate creates the Capacitor bridge and forwards to SceneDelegateProxy', () => {
+    const swift = read('ios/App/App/SceneDelegate.swift')
+    expect(swift).toMatch(/class SceneDelegate: UIResponder, UIWindowSceneDelegate/)
+    expect(swift).toMatch(/rootViewController = CAPBridgeViewController\(\)/)
+    expect(swift).toMatch(/SceneDelegateProxy\.shared\.scene\(scene, willConnectTo:/)
+    expect(swift).toMatch(/SceneDelegateProxy\.shared\.scene\(scene, openURLContexts:/)
+  })
+
+  it('AppDelegate hands scene connections to SceneDelegate', () => {
+    const swift = read('ios/App/App/AppDelegate.swift')
+    expect(swift).toMatch(/configurationForConnecting connectingSceneSession: UISceneSession/)
+    expect(swift).toMatch(/config\.delegateClass = SceneDelegate\.self/)
+  })
+
+  it('SceneDelegate.swift is compiled into the App target', () => {
+    const pbx = read('ios/App/App.xcodeproj/project.pbxproj')
+    expect(pbx).toMatch(/\/\* SceneDelegate\.swift \*\/ = \{isa = PBXFileReference;/)
+    expect(pbx).toMatch(/\/\* SceneDelegate\.swift in Sources \*\/ = \{isa = PBXBuildFile;/)
+    const sources = pbx.match(/isa = PBXSourcesBuildPhase;[\s\S]*?files = \(([\s\S]*?)\);/)?.[1] ?? ''
+    expect(sources).toContain('SceneDelegate.swift in Sources')
+  })
+})
+
 describe('iOS push gate (IOS_PUSH_READY = false)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
