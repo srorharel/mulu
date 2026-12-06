@@ -29,6 +29,18 @@ const EVENT_ROUTE_FALLBACK = {
   incoming_call:      (d) => d.route || '/home',
 }
 
+// iOS push is NOT wired yet (IOS_SETUP.md §5): no aps-environment entitlement and
+// the client would store a raw APNs token that FCM can't use. Until that lands,
+// iOS must not ask for notification permission (nothing would ever arrive) or
+// show push settings. Flip this only together with the FCM↔APNs migration.
+export const IOS_PUSH_READY = false
+
+/** True where native push can actually be delivered (Android today; iOS once wired). */
+export function nativePushSupported() {
+  if (!Capacitor.isNativePlatform()) return false
+  return Capacitor.getPlatform() !== 'ios' || IOS_PUSH_READY
+}
+
 // One channel per sound. createChannel is idempotent on Android — safe to call
 // on every init. Channels must exist before FCM can route a notification to them.
 // Existing channels with a different sound are NOT updated by Android; only new
@@ -93,6 +105,11 @@ export async function initNotifications({ navigate, showToast }) {
   }
 
   dlog('[MULU-NOTIF] native platform confirmed')
+
+  if (!nativePushSupported()) {
+    console.debug('Notifications: iOS push not wired yet (IOS_PUSH_READY=false), skipping')
+    return
+  }
 
   const permResult = await PushNotifications.requestPermissions()
   dlog('[MULU-NOTIF] Permission result: ' + JSON.stringify(permResult))

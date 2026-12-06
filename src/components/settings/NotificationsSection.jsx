@@ -8,7 +8,7 @@ import { motion } from 'framer-motion'
 import { supabase } from '../../lib/supabase.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../ui/Toast.jsx'
-import { getOsPermissionState } from '../../lib/notifications.js'
+import { getOsPermissionState, nativePushSupported } from '../../lib/notifications.js'
 
 const SOUNDS = ['chirp', 'chime', 'bell', 'gentle']
 
@@ -32,7 +32,14 @@ function Toggle({ checked, onChange, disabled }) {
   )
 }
 
+// Hidden on iOS until iOS push is wired (see IOS_PUSH_READY in lib/notifications.js):
+// the toggles/sounds would do nothing there. Web keeps showing it (prefs only).
 export default function NotificationsSection() {
+  if (Capacitor.isNativePlatform() && !nativePushSupported()) return null
+  return <NotificationsSectionInner />
+}
+
+function NotificationsSectionInner() {
   const { user } = useAuth()
   const showToast = useToast()
   const { t } = useTranslation()

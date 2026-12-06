@@ -1,0 +1,100 @@
+// iOS shell contract — pins the native iPhone settings and the iOS push gate.
+//
+// Why each one matters (all found in the Dec 2026 pre-TestFlight check):
+//  • Capacitor iOS defaults the web view to contentInset "never" = full-screen under
+//    the clock/notch and the home indicator. Android insets natively, so the web
+//    layout has no top safe-area padding. "always" makes iOS behave like Android.
+//    Do NOT add viewport-fit=cover without also padding every screen header.
+//  • Without a light UIUserInterfaceStyle + backgroundColor, an iPhone in system
+//    dark mode paints the status-bar strip black with white text over a light app.
+//  • iPhone-only, portrait-only: the layouts are not designed for landscape.
+//  • iOS push isn't wired (IOS_SETUP.md §5): iOS must not prompt for notification
+//    permission or show push settings until IOS_PUSH_READY flips.
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { readFileSync } from 'fs'
+import { resolve, dirname } from 'path'
+import { fileURLToPath } from 'url'
+import { render } from '@testing-library/react'
+
+const __dirname = dirname(fileURLToPath(import.meta.url))
+const root = (p) => resolve(__dirname, '../../', p)
+const read = (p) => readFileSync(root(p), 'utf-8')
+
+const platform = vi.hoisted(() => ({ name: 'ios', native: true }))
+const push = vi.hoisted(() => ({
+  requestPermissions: vi.fn(async () => ({ receive: 'granted' })),
+  register: vi.fn(async () => {}),
+  addListener: vi.fn(),
+  createChannel: vi.fn(async () => {}),
+  checkPermissions: vi.fn(async () => ({ receive: 'granted' })),
+}))
+
+vi.mock('@capacitor/core', () => ({
+  Capacitor: {
+    getPlatform: () => platform.name,
+    isNativePlatform: () => platform.native,
+  },
+}))
+vi.mock('@capacitor/push-notifications', () => ({ PushNotifications: push }))
+vi.mock('@capacitor/app', () => ({ App: { addListener: vi.fn() } }))
+vi.mock('../lib/supabase.js', () => ({
+  supabase: {
+    auth: { getSession: vi.fn(async () => ({ data: { session: null } })) },
+    from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: null }) }) }) }),
+  },
+}))
+vi.mock('../context/AuthContext.jsx', () => ({ useAuth: () => ({ user: null }) }))
+vi.mock('../components/ui/Toast.jsx', () => ({ useToast: () => vi.fn() }))
+
+describe('iOS native shell settings', () => {
+  it('capacitor.config insets the iOS web view like Android (contentInset always) on a light background', () => {
+    const cfg = JSON.parse(read('capacitor.config.json'))
+    expect(cfg.ios?.contentInset).toBe('always')
+    expect(cfg.ios?.backgroundColor).toMatch(/^#f/i)
+  })
+
+  it('index.html does not opt into viewport-fit=cover (would double the iOS insets)', () => {
+    expect(read('index.html')).not.toMatch(/viewport-fit\s*=\s*cover/)
+  })
+
+  it('Info.plist forces light mode, portrait only, and keeps the encryption exemption', () => {
+    const plist = read('ios/App/App/Info.plist')
+    expect(plist).toMatch(/<key>UIUserInterfaceStyle<\/key>\s*<string>Light<\/string>/)
+    const orientations = plist.match(/<key>UISupportedInterfaceOrientations<\/key>\s*<array>([\s\S]*?)<\/array>/)?.[1] ?? ''
+    expect(orientations).toContain('UIInterfaceOrientationPortrait')
+    expect(orientations).not.toMatch(/Landscape/)
+    expect(plist).toMatch(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/)
+  })
+})
+
+describe('iOS push gate (IOS_PUSH_READY = false)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    platform.native = true
+  })
+
+  it('iOS: initNotifications never asks for notification permission', async () => {
+    platform.name = 'ios'
+    const { initNotifications, nativePushSupported } = await import('../lib/notifications.js')
+    expect(nativePushSupported()).toBe(false)
+    await initNotifications({ navigate: vi.fn(), showToast: vi.fn() })
+    expect(push.requestPermissions).not.toHaveBeenCalled()
+    expect(push.register).not.toHaveBeenCalled()
+  })
+
+  it('Android: initNotifications still requests permission and registers', async () => {
+    platform.name = 'android'
+    const { initNotifications, nativePushSupported } = await import('../lib/notifications.js')
+    expect(nativePushSupported()).toBe(true)
+    await initNotifications({ navigate: vi.fn(), showToast: vi.fn() })
+    expect(push.requestPermissions).toHaveBeenCalledTimes(1)
+    expect(push.register).toHaveBeenCalledTimes(1)
+  })
+
+  it('iOS: the notification settings section renders nothing', async () => {
+    platform.name = 'ios'
+    const { default: NotificationsSection } = await import('../components/settings/NotificationsSection.jsx')
+    const { container } = render(<NotificationsSection />)
+    expect(container).toBeEmptyDOMElement()
+  })
+})

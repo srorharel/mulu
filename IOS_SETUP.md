@@ -61,6 +61,8 @@ Exact steps:
 3. Keep `device_tokens.platform` accurate (`'ios'` | `'android'`) so the function
    selects the right `apns` / `android` block.
 
+4. **Then flip `IOS_PUSH_READY` to `true`** in `src/lib/notifications.js` (it currently keeps iOS from asking for notification permission and hides the notification settings on iOS), add the Push Notifications capability + an `App.entitlements` with `aps-environment`, and update `iosShell.contract.test.jsx`.
+
 ⚠️ **Why this isn't done yet:** it (a) needs the Firebase iOS app + `GoogleService-Info.plist`
 you haven't created, (b) replaces the push plugin on the **working Android** path, and
 (c) can only be verified on a real device (TestFlight for iOS, a device build for
