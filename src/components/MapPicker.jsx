@@ -2,6 +2,9 @@ import { useRef, useEffect } from 'react'
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import { mapTiles } from '../lib/mapTheme'
+
+const TILES = mapTiles(false)
 
 const tealMarker = L.divIcon({
   html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 36" fill="none">
@@ -71,9 +74,14 @@ export default function MapPicker({ position, onChange, height = '280px' }) {
         style={{ height: '100%', width: '100%' }}
         zoomControl={false}
       >
+        {/* Same keyed CARTO tiles as the other maps. tile.openstreetmap.org's
+            usage policy rules out app traffic (it serves a 403 "Access
+            blocked" tile to clients it flags). Consumer routes are always light. */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          url={TILES.url}
+          attribution={TILES.attribution}
+          maxNativeZoom={TILES.maxNativeZoom}
+          maxZoom={TILES.maxZoom}
         />
         <PanController position={position} />
         <DraggableMarker position={position} onChange={onChange} />

@@ -34,7 +34,10 @@ npm run android:sync   npm run android:open
 VITE_SUPABASE_URL=
 VITE_SUPABASE_ANON_KEY=
 DATABASE_URL=          # direct Postgres URL for migration scripts
+VITE_CARTO_BASEMAPS_KEY=   # map tiles — REQUIRED (see below)
 ```
+
+> **Map tiles need a CARTO key (since 25 Sep 2026).** Every Leaflet map (`WorkerMap`, `OrderTrackingMap`, `MapPicker`) uses `mapTiles()` in `src/lib/mapTheme.js` → `basemaps.cartocdn.com/rastertiles/{light,dark}_all/...?key=`. Without a valid key CARTO answers **HTTP 200 with an "API KEY REQUIRED" placeholder** (no error, so it looks like a broken map on every device). Free key (commercial up to 1M req/month): carto.com/basemaps/apikey. It's build-time inlined, so set it in **`.env` (Android) + Vercel env (web) + Codemagic `mulu_env` (iOS)**. `npm run check:map-key` proves it works (Codemagic fails the build without it; `update.ps1` warns). Don't point maps back at `tile.openstreetmap.org` (its usage policy rules out app traffic; it serves 403 "Access blocked" tiles).
 
 ## Architecture at a glance
 

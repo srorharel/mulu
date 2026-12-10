@@ -76,6 +76,13 @@ if ($branch -ne "main") {
     if ($ok -notmatch '^[Yy]$') { Write-Fail "Aborted by user." }
 }
 
+# The APKs below bundle the map key from .env; without a working one every map
+# shows "API KEY REQUIRED". Warn only: the Vercel web build uses Vercel's env.
+node scripts/check-carto-key.mjs
+if ($LASTEXITCODE -ne 0) {
+    Write-Warn "VITE_CARTO_BASEMAPS_KEY check failed - APKs built now will show blank 'API KEY REQUIRED' maps"
+}
+
 Write-OK "All checks passed  (branch: $branch, git: $gitVersion)"
 
 # -- Step 2: Drift report --

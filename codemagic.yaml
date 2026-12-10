@@ -10,7 +10,8 @@
 #   A. Team settings > Environment variables: create a group named exactly "mulu_env"
 #      with the same values as your local .env (mark the key as Secret):
 #        VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY,
-#        VITE_ENABLE_INAPP_CALLS=true, VITE_ENABLE_PAYMENTS=false
+#        VITE_ENABLE_INAPP_CALLS=true, VITE_ENABLE_PAYMENTS=false,
+#        VITE_CARTO_BASEMAPS_KEY (map tiles; free key at carto.com/basemaps/apikey)
 #      Without it the app builds with no backend; the "Check app settings" step
 #      below fails the build early instead of shipping a broken app.
 #  Android / Play:
@@ -53,6 +54,8 @@ workflows:
           # Supabase Auth answers 200 for the project's real anon key and 401 for anything else.
           code=$(curl -s -o /dev/null -w '%{http_code}' "$VITE_SUPABASE_URL/auth/v1/settings" -H "apikey: $VITE_SUPABASE_ANON_KEY")
           [ "$code" = "200" ] || { echo "Supabase rejected VITE_SUPABASE_ANON_KEY (HTTP $code) - re-paste it in the mulu_env group"; exit 1; }
+          # Map tiles: without a working CARTO key every map shows "API KEY REQUIRED".
+          node scripts/check-carto-key.mjs || { echo "Fix VITE_CARTO_BASEMAPS_KEY in the mulu_env group"; exit 1; }
       - name: Install npm dependencies
         script: npm ci
       - name: Build web bundle + sync iOS
@@ -104,6 +107,8 @@ workflows:
           # Supabase Auth answers 200 for the project's real anon key and 401 for anything else.
           code=$(curl -s -o /dev/null -w '%{http_code}' "$VITE_SUPABASE_URL/auth/v1/settings" -H "apikey: $VITE_SUPABASE_ANON_KEY")
           [ "$code" = "200" ] || { echo "Supabase rejected VITE_SUPABASE_ANON_KEY (HTTP $code) - re-paste it in the mulu_env group"; exit 1; }
+          # Map tiles: without a working CARTO key every map shows "API KEY REQUIRED".
+          node scripts/check-carto-key.mjs || { echo "Fix VITE_CARTO_BASEMAPS_KEY in the mulu_env group"; exit 1; }
       - name: Install npm dependencies
         script: npm ci
       - name: Build web bundle + sync Android

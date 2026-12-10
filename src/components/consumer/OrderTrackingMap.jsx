@@ -160,7 +160,7 @@ export default function OrderTrackingMap({ jobLat, jobLng, washerLocation }) {
           key={tiles.url}
           url={tiles.url}
           attribution={tiles.attribution}
-          subdomains={tiles.subdomains}
+          maxNativeZoom={tiles.maxNativeZoom}
           maxZoom={tiles.maxZoom}
         />
         {hasJob && <Marker position={[jobLat, jobLng]} icon={JOB_PIN_ICON} />}

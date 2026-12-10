@@ -272,7 +272,7 @@ export default function WorkerMap({ washerPosition, jobs, activeJob, onJobPinTap
           key={tiles.url}
           url={tiles.url}
           attribution={tiles.attribution}
-          subdomains={tiles.subdomains}
+          maxNativeZoom={tiles.maxNativeZoom}
           maxZoom={tiles.maxZoom}
         />
 

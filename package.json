@@ -12,6 +12,7 @@
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "check:env": "node scripts/check-env.js",
+    "check:map-key": "node scripts/check-carto-key.mjs",
     "db:migrate": "node scripts/run-migrations.js",
     "db:migrate:bootstrap": "node scripts/run-migrations.js --bootstrap",
     "db:verify": "node scripts/verify-db.js",
