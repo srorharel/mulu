@@ -33,8 +33,8 @@ describe('mapTheme', () => {
   })
 
   it('route color pops per theme (mint on dark, deep green on light)', () => {
-    expect(routeColor(true)).toBe('#7DD9A2')
-    expect(routeColor(false)).toBe('#26B55F')
+    expect(routeColor(true)).toBe('#2FC46C')
+    expect(routeColor(false)).toBe('#1DA85A')
   })
   it('emits a theme class hook for marker CSS', () => {
     expect(mapThemeClass(true)).toBe('map-dark')

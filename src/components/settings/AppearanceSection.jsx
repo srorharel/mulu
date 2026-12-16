@@ -30,7 +30,7 @@ export default function AppearanceSection() {
   }
 
   return (
-    <section className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-5 flex flex-col gap-3">
+    <section className="bg-glass border border-glass-border rounded-glass p-5 flex flex-col gap-3">
       <p className="text-sm font-semibold text-ink">{t('consumer.settings.appearance.title')}</p>
 
       <div className="flex items-center justify-between">

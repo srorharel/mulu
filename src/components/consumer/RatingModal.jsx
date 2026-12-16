@@ -259,7 +259,7 @@ export default function RatingModal({ order, onDismiss, onComplete }) {
                 {submittedStars === 1 && (
                   <button
                     onClick={() => { onComplete(); navigate('/support') }}
-                    className="w-full py-2.5 rounded-xl bg-primary-600 text-white text-[13px] font-semibold"
+                    className="w-full h-11 rounded-full bg-primary-500 text-onbrand text-[14px] font-bold"
                   >
                     {t('rating.response.1viewTicket')}
                   </button>
@@ -277,7 +277,7 @@ export default function RatingModal({ order, onDismiss, onComplete }) {
                     <button
                       onClick={handleElaborate}
                       disabled={elaborating || !elaborate.trim()}
-                      className="self-end px-4 py-1.5 rounded-xl bg-primary-600 text-white text-[13px] font-semibold disabled:opacity-50"
+                      className="self-end h-10 px-4 rounded-full bg-primary-500 text-onbrand text-[14px] font-bold disabled:opacity-50"
                     >
                       {t('rating.response.elaborate.submit')}
                     </button>
@@ -312,7 +312,7 @@ export default function RatingModal({ order, onDismiss, onComplete }) {
           body={
             <div className="flex flex-col gap-4 py-1">
               {/* Photos section */}
-              <p className="text-[11px] font-semibold text-ink-muted uppercase tracking-wide text-center">
+              <p className="text-[13px] font-semibold text-ink-muted text-center">
                 {t('rating.photos.heading')}
               </p>
               <div className="grid grid-cols-2 gap-2">
@@ -356,7 +356,7 @@ export default function RatingModal({ order, onDismiss, onComplete }) {
               <button
                 onClick={handleSubmit}
                 disabled={!stars || submitting}
-                className="flex-[2] py-2.5 rounded-xl bg-primary-600 text-white text-[13px] font-semibold disabled:opacity-50"
+                className="flex-[2] h-11 rounded-full bg-primary-500 text-onbrand text-[14px] font-bold disabled:opacity-50"
               >
                 {submitting ? '…' : t('rating.submit')}
               </button>

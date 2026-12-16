@@ -200,7 +200,7 @@ export default function SignUp({ role = 'consumer' }) {
             <div className="absolute -inset-1 rounded-full bg-primary-300/25 blur-2xl" aria-hidden="true" />
             <div className="absolute inset-0 rounded-full border border-primary-300/50" aria-hidden="true" />
             <div className="absolute inset-[18px] rounded-full bg-primary-50 flex items-center justify-center">
-              <MailCheck className="h-10 w-10 text-primary-500" />
+              <MailCheck className="h-10 w-10 text-primary-700" />
             </div>
           </div>
           <div>
@@ -213,7 +213,7 @@ export default function SignUp({ role = 'consumer' }) {
               />
             </p>
           </div>
-          <Link to="/login" className="text-primary-600 font-semibold text-sm">
+          <Link to="/login" className="text-primary-700 font-semibold text-sm">
             {t('signup.backToSignIn')}
           </Link>
           {/* Duplicate emails are now caught before signUp (checkEmailAvailable),
@@ -221,7 +221,7 @@ export default function SignUp({ role = 'consumer' }) {
               path in case the user forgot they'd half-registered earlier. */}
           <p className="text-neutral-400 text-xs">
             {t('auth.alreadyHaveAccount')}{' '}
-            <Link to="/forgot-password" className="text-primary-600 font-medium">
+            <Link to="/forgot-password" className="text-primary-700 font-medium">
               {t('auth.forgotPassword')}
             </Link>
           </p>
@@ -263,7 +263,7 @@ export default function SignUp({ role = 'consumer' }) {
             className="flex items-center gap-3 rounded-2xl border border-dashed border-primary-300 bg-primary-50 px-4 py-3"
           >
             <div className="rounded-xl bg-white/70 p-2 shrink-0">
-              <Gift className="h-5 w-5 text-primary-600" />
+              <Gift className="h-5 w-5 text-primary-700" />
             </div>
             <div className="min-w-0">
               <p className="text-[13px] font-semibold text-primary-800 leading-tight">{t('signup.gift.title')}</p>
@@ -279,7 +279,7 @@ export default function SignUp({ role = 'consumer' }) {
               key={key}
               className="flex-1 flex flex-col items-center gap-1.5 rounded-2xl bg-white/55 border border-primary-100 px-2 py-2.5 text-center"
             >
-              <Icon className="h-[18px] w-[18px] text-primary-600" />
+              <Icon className="h-[18px] w-[18px] text-primary-700" />
               <span className="text-[10.5px] leading-tight text-neutral-600">{t(`signup.${benefitNs}.${key}`)}</span>
             </div>
           ))}
@@ -491,8 +491,8 @@ export default function SignUp({ role = 'consumer' }) {
                     <Trans
                       i18nKey="signup.terms.label"
                       components={{
-                        terms:   <Link to="/legal/terms" className="text-primary-600 font-medium underline" />,
-                        privacy: <Link to="/legal/privacy" className="text-primary-600 font-medium underline" />,
+                        terms:   <Link to="/legal/terms" className="text-primary-700 font-medium underline" />,
+                        privacy: <Link to="/legal/privacy" className="text-primary-700 font-medium underline" />,
                       }}
                     />
                   </span>
@@ -529,7 +529,7 @@ export default function SignUp({ role = 'consumer' }) {
           {isWasher ? t('signup.switch.toCustomerPrompt') : t('signup.switch.toWasherPrompt')}{' '}
           <Link
             to={isWasher ? '/signup/customer' : '/signup/washer'}
-            className="text-primary-600 font-semibold"
+            className="text-primary-700 font-semibold"
           >
             {isWasher ? t('signup.switch.toCustomerLink') : t('signup.switch.toWasherLink')}
           </Link>
@@ -537,7 +537,7 @@ export default function SignUp({ role = 'consumer' }) {
 
         <motion.p variants={itemVariants} className="text-center text-sm text-neutral-500">
           {t('auth.alreadyHaveAccount')}{' '}
-          <Link to="/login" className="text-primary-600 font-semibold">{t('auth.signIn')}</Link>
+          <Link to="/login" className="text-primary-700 font-semibold">{t('auth.signIn')}</Link>
         </motion.p>
       </motion.div>
     </div>

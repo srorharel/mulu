@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -111,6 +111,17 @@ const jobPinIcon = L.divIcon({
   className:  'job-pin-icon',
 })
 
+// Payout pill pin ("₪50"): every job pays this washer the same tier rate, so one
+// icon serves every pin. Built only when the caller passes a numeric payout.
+function payoutPinIcon(payout) {
+  return L.divIcon({
+    html:       `<div class="job-pin-pill" dir="ltr">₪${Math.round(Number(payout))}</div>`,
+    iconSize:   [52, 28],
+    iconAnchor: [26, 14],
+    className:  'job-pin-icon',
+  })
+}
+
 // ── Captures the Leaflet map instance into a ref so siblings can call map APIs ─
 function MapCapture({ mapRef }) {
   const map = useMap()
@@ -221,8 +232,12 @@ function FollowLayer({ washerPosition, activeJob, followPaused, setFollowPaused 
 //   onJobPinTap     (jobId) => void
 //   recenterRef     ref the parent calls to recenter the map (the FAB lives in
 //                   Dashboard now, so it can track the JobDrawer's height)
-export default function WorkerMap({ washerPosition, jobs, activeJob, onJobPinTap, recenterRef }) {
+export default function WorkerMap({ washerPosition, jobs, activeJob, onJobPinTap, recenterRef, payout = null }) {
   const { isDark } = useTheme()
+  const pinIcon = useMemo(
+    () => (Number.isFinite(Number(payout)) && payout != null ? payoutPinIcon(payout) : jobPinIcon),
+    [payout],
+  )
   const [followPaused, setFollowPaused] = useState(false)
   const mapRef = useRef(null)
 
@@ -309,7 +324,7 @@ export default function WorkerMap({ washerPosition, jobs, activeJob, onJobPinTap
             <Marker
               key={job.id}
               position={[job.lat, job.lng]}
-              icon={jobPinIcon}
+              icon={pinIcon}
               eventHandlers={{ click: () => onJobPinTap(job.id) }}
             />
           )

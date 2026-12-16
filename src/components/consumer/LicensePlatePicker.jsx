@@ -108,7 +108,7 @@ export default function LicensePlatePicker({ onChange }) {
   // Trailing icon slot — null means empty (no icon rendered)
   function TrailingIcon() {
     if (status === 'looking_up') return <Loader2 className="h-4 w-4 animate-spin text-neutral-400" />
-    if (status === 'found')      return <CheckCircle className="h-4 w-4 text-primary-500" />
+    if (status === 'found')      return <CheckCircle className="h-4 w-4 text-primary-700" />
     if (status === 'not_found')  return <AlertTriangle className="h-4 w-4 text-warning-500" />
     if (status === 'error')      return <AlertCircle className="h-4 w-4 text-danger-500" />
     return null
@@ -143,11 +143,11 @@ export default function LicensePlatePicker({ onChange }) {
           <div className="flex items-center justify-between mb-2">
             <IsraeliPlate number={formatPlate(result.plate)} />
             <div className="flex items-center gap-2 shrink-0">
-              <button type="button" onClick={editPlate} className="text-[11px] font-semibold text-primary-700 hover:underline">
+              <button type="button" onClick={editPlate} className="text-[13px] font-semibold text-primary-700 hover:underline">
                 {t('consumer.home.plate.editPlate')}
               </button>
-              <div className="w-[26px] h-[26px] rounded-full bg-primary-500 flex items-center justify-center shadow-[0_1px_3px_rgba(38,181,95,0.4)]">
-                <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
+              <div className="w-[26px] h-[26px] rounded-full bg-primary-500 text-onbrand flex items-center justify-center">
+                <Check className="h-[14px] w-[14px]" strokeWidth={3} />
               </div>
             </div>
           </div>

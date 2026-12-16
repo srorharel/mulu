@@ -100,7 +100,7 @@ export default function Vehicles() {
         <div className="px-5 pt-4 pb-3 flex items-center gap-3 shrink-0">
           <MotionButton
             onClick={() => navigate('/profile')}
-            className="rounded-[14px] w-[38px] h-[38px] flex items-center justify-center bg-glass border border-glass-border backdrop-blur-sm text-ink-muted hover:text-ink shrink-0"
+            className="rounded-full w-11 h-11 flex items-center justify-center bg-surface-elevated border border-glass-border text-ink-muted hover:text-ink shrink-0"
           >
             <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
           </MotionButton>
@@ -119,7 +119,7 @@ export default function Vehicles() {
           ) : vehicles.length === 0 ? (
             <GlassCard className="p-8 flex flex-col items-center gap-3 text-center">
               <div className="w-14 h-14 rounded-[18px] bg-primary-50 dark:bg-accent-muted flex items-center justify-center">
-                <Car className="h-7 w-7 text-primary-600" />
+                <Car className="h-7 w-7 text-primary-700" />
               </div>
               <p className="text-[15px] font-bold text-ink">{t('consumer.vehicles.noVehicles')}</p>
               <p className="text-[13px] text-ink-muted leading-snug max-w-[220px]">
@@ -228,7 +228,7 @@ function VehicleRow({
         </div>
 
         {v.is_default && !isEditing && (
-          <span className="shrink-0 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-accent-muted border border-primary-200 text-[10px] font-semibold text-primary-700 uppercase tracking-wide">
+          <span className="shrink-0 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-accent-muted border border-primary-200 text-[13px] font-semibold text-primary-700 ">
             {t('consumer.vehicles.defaultBadge')}
           </span>
         )}
@@ -241,7 +241,7 @@ function VehicleRow({
             <MotionButton
               onClick={onSaveNickname}
               disabled={savingNickname || !editingValue.trim()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-500 text-white text-[13px] font-semibold disabled:opacity-50 h-[36px]"
+              className="flex items-center gap-1.5 px-4 rounded-full bg-primary-500 text-onbrand text-[14px] font-bold disabled:opacity-50 h-10"
             >
               <Check className="h-3.5 w-3.5" />
               {t('common.save')}

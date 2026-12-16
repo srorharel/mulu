@@ -23,7 +23,7 @@ function BentoTile({ children, className = '' }) {
   return (
     <motion.div
       variants={tileVariant}
-      className={`bg-glass border border-glass-border backdrop-blur-xl rounded-2xl p-4 flex flex-col gap-1 ${className}`}
+      className={`bg-glass border border-glass-border rounded-glass p-4 flex flex-col gap-1 ${className}`}
     >
       {children}
     </motion.div>
@@ -42,7 +42,7 @@ function TierLadder({ profile, t }) {
 
   return (
     <Editable id="washer.earnings.tierCard">
-    <motion.div variants={tileVariant} className="col-span-2 bg-glass border border-glass-border backdrop-blur-xl rounded-2xl p-4 flex flex-col gap-3">
+    <motion.div variants={tileVariant} className="col-span-2 bg-glass border border-glass-border rounded-glass p-4 flex flex-col gap-3">
       {/* Heading */}
       <div>
         <p className="text-sm font-bold text-ink">
@@ -183,7 +183,7 @@ export default function Earnings() {
                 <p className="text-xs text-ink-muted flex items-center gap-1">
                   <TrendingUp className="h-3.5 w-3.5" /> {t('washer.earnings.approved.title')}
                 </p>
-                <p className="text-3xl font-bold text-accent">
+                <p className="text-3xl font-bold text-primary-700 dark:text-accent">
                   <span className="text-lg font-semibold">₪</span>{totalApproved.toFixed(2)}
                 </p>
                 <p className="text-xs text-ink-muted mt-1">
@@ -270,7 +270,7 @@ export default function Earnings() {
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                <p className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-1">{t('washer.earnings.recent')}</p>
+                <p className="text-[13px] font-semibold text-ink-muted mb-1">{t('washer.earnings.recent')}</p>
                 {allOrders.map(order => {
                   const isPending = order.status === 'pending_approval'
                   const payout    = effectivePayout(order)
@@ -301,7 +301,7 @@ export default function Earnings() {
                         </p>
                       </div>
                       <div className="flex flex-col items-end flex-shrink-0 ms-2">
-                        <p className={`font-bold ${isPending ? 'text-ink-muted' : 'text-accent'}`}>
+                        <p className={`font-bold ${isPending ? 'text-ink-muted' : 'text-primary-700 dark:text-accent'}`}>
                           ₪{payout}
                         </p>
                         <p className="text-[10px] text-ink-muted/60 mt-0.5">

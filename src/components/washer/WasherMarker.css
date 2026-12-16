@@ -20,7 +20,7 @@
 .washer-dot__core {
   position: absolute;
   inset: 30%;                   /* 30% of 24px = ~7px from each edge → ~10px diameter */
-  background: #7DD9A2;
+  background: #2FC46C;          /* primary-500 brand green */
   border-radius: 50%;
   border: 2px solid #ffffff;
   z-index: 2;
@@ -30,7 +30,7 @@
 .washer-dot__ring {
   position: absolute;
   inset: 10%;                   /* slightly inset so ring starts just outside the core */
-  border: 2px solid #7DD9A2;
+  border: 2px solid #2FC46C;
   border-radius: 50%;
   animation: washer-pulse 2s ease-out infinite;
   z-index: 1;
@@ -41,8 +41,13 @@
   100% { transform: scale(2.2); opacity: 0;   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .washer-dot__ring { animation: none; opacity: 0; }
+}
+
 /* ── Job pin markers ────────────────────────────────────────────────────────
-   Smaller, static dot for each nearby pending job. No pulse.
+   Default: a static dot. When WorkerMap knows the washer's payout it renders
+   a payout pill instead (.job-pin-pill) — the money reads straight off the map.
    ──────────────────────────────────────────────────────────────────────── */
 .job-pin-icon {
   background: none !important;
@@ -53,26 +58,42 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #9CDEB6;        /* primary-400 */
+  background: #2FC46C;        /* primary-500 */
   border: 2.5px solid #ffffff;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4);
 }
 
+.job-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  min-width: 48px;
+  padding: 0 9px;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: #0F1A14;        /* ink */
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  font: 700 13px/1 'Rubik Variable', Rubik, system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(15, 26, 20, 0.3);
+}
+
 /* ── Light-tile overrides (scoped to .map-light on the Leaflet container) ────
-   The default marker colours were tuned for CartoDB dark_all. On the pale
-   light_all (Positron) tiles, the mint primary-500/400 washes out — bump to
-   primary-700 (#26B55F) for the dot/pin core and add a darker halo for the
-   washer dot so it remains the focal point.
+   On the pale light_all (Positron) tiles the bright brand green washes out —
+   use primary-700 for the washer core with a darker halo so it stays the
+   focal point. The ink payout pill already reads on both tile sets.
    ──────────────────────────────────────────────────────────────────────── */
 .map-light .washer-dot__core {
-  background: #26B55F;                /* primary-700 — darker core on pale tiles */
-  box-shadow: 0 0 0 2px #1C8747;      /* primary-800 halo for contrast */
+  background: #0F8544;                /* primary-700 — darker core on pale tiles */
+  box-shadow: 0 0 0 2px #0A6A36;      /* primary-800 halo for contrast */
 }
 .map-light .washer-dot__ring {
-  border-color: #26B55F;              /* match darker core */
+  border-color: #0F8544;              /* match darker core */
 }
 
 .map-light .job-pin-dot {
-  background: #26B55F;                /* primary-700 */
+  background: #0F8544;                /* primary-700 */
   box-shadow: 0 0 0 2px #ffffff, 0 1px 3px rgba(0, 0, 0, 0.25);
 }

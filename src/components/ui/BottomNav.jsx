@@ -6,6 +6,11 @@ import { useTranslation } from 'react-i18next'
 
 const SPRING = { type: 'spring', stiffness: 300, damping: 30 }
 
+// Floating ink tab bar (MULU Fresh, DESIGN.md §6). It hovers 16px above the
+// bottom safe area; --nav-height (index.css) is the total space it occupies, so
+// PageShell and anything fixed above it compose against that variable.
+const FLOAT_BOTTOM = 'calc(16px + env(safe-area-inset-bottom, 0px))'
+
 export default function BottomNav() {
   const { profile } = useAuth()
   const navigate    = useNavigate()
@@ -21,14 +26,14 @@ export default function BottomNav() {
   if (isWasher) {
     return (
       <nav
-        className="fixed bottom-0 inset-x-0 z-40 flex items-center justify-center bg-surface-elevated border-t border-edge"
-        style={{ minHeight: 56, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
+        className="fixed inset-x-0 z-40 flex justify-center pointer-events-none"
+        style={{ bottom: FLOAT_BOTTOM }}
       >
         <button
           onClick={() => navigate('/washer')}
-          className="flex items-center gap-2 py-3 px-5 text-sm font-medium text-ink-muted hover:text-ink transition-colors"
+          className="pointer-events-auto flex items-center gap-2 h-14 px-6 rounded-full bg-[#0F1A14] text-white text-[15px] font-semibold shadow-float-dark dark:bg-surface-elevated dark:border dark:border-edge"
         >
-          <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
+          <ArrowLeft className="h-[18px] w-[18px] text-primary-500 rtl:rotate-180" strokeWidth={2.4} />
           {t('nav.backToJobs')}
         </button>
       </nav>
@@ -36,30 +41,32 @@ export default function BottomNav() {
   }
 
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 flex safe-bottom bg-glass backdrop-blur-xl border-t border-glass-border">
+    <nav
+      className="fixed inset-x-4 z-40 grid grid-cols-3 items-center h-[68px] px-2 rounded-[24px] bg-[#0F1A14] shadow-float-dark"
+      style={{ bottom: FLOAT_BOTTOM }}
+    >
       <LayoutGroup id="consumer-nav">
         {consumerLinks.map(({ to, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs font-medium transition-colors ${
-                isActive ? 'text-primary-600' : 'text-neutral-400 hover:text-neutral-500 dark:text-ink-muted dark:hover:text-ink'
+              `flex flex-col items-center justify-center gap-1 h-full text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 rounded-2xl ${
+                isActive ? 'text-primary-500 font-semibold' : 'text-white/[0.62] font-medium hover:text-white/80'
               }`
             }
-            style={{ minHeight: 56 }}
           >
             {({ isActive }) => (
               <>
-                <div className="relative rounded-xl px-3 py-1">
+                <div className="relative rounded-xl px-4 py-1">
                   {isActive && (
                     <motion.div
                       layoutId="nav-active-pill"
-                      className="absolute inset-0 rounded-xl bg-primary-50 dark:bg-accent-muted"
+                      className="absolute inset-0 rounded-xl bg-primary-500/[0.16]"
                       transition={SPRING}
                     />
                   )}
-                  <Icon className="h-5 w-5 relative z-10" />
+                  <Icon className="h-[22px] w-[22px] relative z-10" />
                 </div>
                 <span>{label}</span>
               </>

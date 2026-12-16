@@ -36,18 +36,18 @@ export default function FirstWashGiftModal({ open, percent, onClose }) {
             onClick={e => e.stopPropagation()}
           >
             {/* Festive header */}
-            <div className="relative px-6 pt-8 pb-6 bg-gradient-to-b from-primary-500 to-primary-600 text-white overflow-hidden">
-              <Sparkles className="absolute top-4 start-5 h-4 w-4 text-white/50" />
-              <Sparkles className="absolute top-7 end-7 h-5 w-5 text-white/40" />
-              <Sparkles className="absolute bottom-4 start-10 h-3 w-3 text-white/40" />
+            <div className="relative px-6 pt-8 pb-6 bg-primary-500 text-onbrand overflow-hidden">
+              <Sparkles className="absolute top-4 start-5 h-4 w-4 text-white/70" />
+              <Sparkles className="absolute top-7 end-7 h-5 w-5 text-white/60" />
+              <Sparkles className="absolute bottom-4 start-10 h-3 w-3 text-white/60" />
               <motion.div
                 initial={{ scale: 0, rotate: -20 }}
                 animate={{ scale: 1, rotate: 0, transition: { ...SPRING, delay: 0.1 } }}
-                className="mx-auto w-16 h-16 rounded-full bg-white/20 flex items-center justify-center"
+                className="mx-auto w-16 h-16 rounded-full bg-white/30 flex items-center justify-center"
               >
-                <Gift className="h-8 w-8 text-white" />
+                <Gift className="h-8 w-8 text-onbrand" />
               </motion.div>
-              <p className="mt-3 inline-block rounded-full bg-white text-primary-700 text-sm font-extrabold px-3 py-1">
+              <p className="mt-3 inline-block rounded-full bg-onbrand text-white text-sm font-extrabold px-3 py-1">
                 {t('firstWashGift.badge', { percent })}
               </p>
             </div>

@@ -231,7 +231,7 @@ export default function Checkout() {
           <button
             onClick={() => navigate(-1)}
             aria-label={t('common.back')}
-            className="w-10 h-10 rounded-[14px] bg-glass backdrop-blur-xl border border-glass-border flex items-center justify-center text-ink shadow-sm"
+            className="w-11 h-11 rounded-full bg-surface-elevated border border-glass-border flex items-center justify-center text-ink shadow-sm"
           >
             <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
           </button>
@@ -242,7 +242,7 @@ export default function Checkout() {
 
         {loading ? (
           <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="h-7 w-7 animate-spin text-primary-500" />
+            <Loader2 className="h-7 w-7 animate-spin text-primary-700" />
           </div>
         ) : notFound ? (
           <div className="flex-1 flex items-center justify-center px-6">
@@ -253,13 +253,13 @@ export default function Checkout() {
 
             {/* ── Order summary ── */}
             <GlassCard className="p-4">
-              <p className="text-[11px] font-semibold text-ink-muted uppercase tracking-[0.4px] mb-3">
+              <p className="text-[13px] font-semibold text-ink-muted mb-3">
                 {t('consumer.checkout.summaryTitle')}
               </p>
 
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
-                  <Car className="h-[18px] w-[18px] text-primary-600" strokeWidth={2.2} />
+                  <Car className="h-[18px] w-[18px] text-primary-700" strokeWidth={2.2} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold text-ink">{t('consumer.checkout.serviceWash')}</p>
@@ -270,7 +270,7 @@ export default function Checkout() {
               {addressLine && (
                 <div className="flex items-center gap-3 mt-3">
                   <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
-                    <MapPin className="h-[18px] w-[18px] text-primary-600" strokeWidth={2.2} />
+                    <MapPin className="h-[18px] w-[18px] text-primary-700" strokeWidth={2.2} />
                   </div>
                   <p className="flex-1 min-w-0 text-[13px] text-ink truncate" dir="auto">{addressLine}</p>
                 </div>
@@ -294,7 +294,7 @@ export default function Checkout() {
             {/* ── Saved-card picker (only when payments on + cards exist) ── */}
             {hasSavedCards && (
               <GlassCard className="p-2">
-                <p className="text-[11px] font-semibold text-ink-muted uppercase tracking-[0.4px] px-2 pt-1.5 pb-1">
+                <p className="text-[13px] font-semibold text-ink-muted px-2 pt-1.5 pb-1">
                   {t('consumer.checkout.methodTitle')}
                 </p>
                 {cards.map((c) => (
@@ -339,8 +339,8 @@ export default function Checkout() {
                 <Trans
                   i18nKey="consumer.checkout.terms.label"
                   components={{
-                    terms:   <Link to="/legal/terms" className="text-primary-600 font-medium underline" />,
-                    privacy: <Link to="/legal/privacy" className="text-primary-600 font-medium underline" />,
+                    terms:   <Link to="/legal/terms" className="text-primary-700 font-medium underline" />,
+                    privacy: <Link to="/legal/privacy" className="text-primary-700 font-medium underline" />,
                   }}
                 />
               </span>
@@ -350,11 +350,11 @@ export default function Checkout() {
             {usingNewCard && (
               <GlassCard className="p-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <Lock className="h-[18px] w-[18px] text-primary-600" strokeWidth={2.4} />
+                  <Lock className="h-[18px] w-[18px] text-primary-700" strokeWidth={2.4} />
                   <p className="text-[15px] font-bold text-ink">{t('consumer.checkout.secureTitle')}</p>
                 </div>
                 <p className="flex items-start gap-2 text-[12px] leading-relaxed text-ink-muted">
-                  <ShieldCheck className="h-4 w-4 text-primary-500 shrink-0 mt-0.5" strokeWidth={2.2} />
+                  <ShieldCheck className="h-4 w-4 text-primary-700 shrink-0 mt-0.5" strokeWidth={2.2} />
                   <span>{t('consumer.checkout.secureBody')}</span>
                 </p>
 
@@ -397,7 +397,7 @@ export default function Checkout() {
                     </div>
                   ) : (
                     <div className="mt-3 rounded-2xl border border-glass-border bg-white px-4 py-10 flex items-center justify-center">
-                      <Loader2 className="h-6 w-6 animate-spin text-primary-500" />
+                      <Loader2 className="h-6 w-6 animate-spin text-primary-700" />
                     </div>
                   )
                 ) : (
@@ -431,7 +431,7 @@ export default function Checkout() {
                 <MotionButton
                   onClick={handlePay}
                   disabled={!accepted || paying}
-                  className="mt-1 h-[54px] w-full rounded-2xl border-none bg-gradient-to-b from-primary-500 to-primary-600 text-white font-bold text-[16px] flex items-center justify-center gap-2 disabled:opacity-50 shadow-[0_4px_14px_rgba(38,181,95,0.4)]"
+                  className="mt-1 h-14 w-full rounded-full border-none bg-primary-500 text-onbrand font-bold text-[16px] flex items-center justify-center gap-2 active:bg-primary-600 disabled:opacity-45"
                 >
                   {paying ? (
                     <>

@@ -34,56 +34,50 @@ function OnlinePill({ online, toggling, profile, user, onToggle, onMenuOpen, t }
     ? profile.full_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()
     : (user?.email?.[0] ?? '?').toUpperCase()
 
-  // Semantic glass tokens so the pill adapts to washer light/dark mode (the
-  // WasherMapShell toggles .dark above us). Avatar gradient + online dot are
-  // brand colors that read on both themes.
+  // Ink pill (MULU Fresh): high-contrast on both light and dark map tiles, so
+  // it stays a fixed dark chrome in both washer themes.
   return (
-    <div className="flex items-center rounded-full overflow-hidden shrink-0 bg-glass border border-glass-border backdrop-blur-xl shadow-glass dark:shadow-glass-dark">
-      {/* Toggle area: avatar + status */}
+    <div className="flex items-center rounded-full shrink-0 bg-[#0F1A14] text-white shadow-float-dark dark:border dark:border-white/10">
+      {/* Toggle area: avatar + status + switch */}
       <button
         onClick={onToggle}
         disabled={toggling}
         aria-label={t('washer.toggle.ariaLabel')}
+        aria-pressed={online}
         className="flex items-center gap-2.5 ps-2 pe-3 py-2 disabled:opacity-70"
       >
-        <div
-          className="w-[34px] h-[34px] rounded-full flex items-center justify-center text-white font-bold text-[13px] shrink-0"
-          style={{
-            background: 'radial-gradient(circle at 35% 30%, #B9E5CB, #26B55F)',
-            border: '2px solid rgba(255,255,255,0.15)',
-          }}
-        >
+        <div className="w-10 h-10 rounded-full flex items-center justify-center bg-primary-100 text-primary-800 font-bold text-[14px] shrink-0">
           {initials}
         </div>
         <div className="text-start">
-          <p className="text-[12px] leading-none font-medium text-ink-muted">
+          <p className="text-[12px] leading-none font-medium text-white/65">
             {t('washer.dashboard.youre')}
           </p>
-          <div className="flex items-center gap-1.5 mt-[5px]">
-            <span
-              className="w-[7px] h-[7px] rounded-full shrink-0"
-              style={{
-                background: online ? '#26B55F' : '#9ca3af',
-                boxShadow: online ? '0 0 8px #7DD9A2' : 'none',
-              }}
-            />
-            <span className="text-[14px] font-bold text-ink leading-none">
-              {toggling ? '…' : online ? t('washer.toggle.online') : t('washer.toggle.offline')}
-            </span>
-          </div>
+          <p className="text-[15px] font-bold leading-none mt-[5px]">
+            {toggling ? '…' : online ? t('washer.toggle.online') : t('washer.toggle.offline')}
+          </p>
         </div>
+        {/* Switch — knob sits on the inline end when online (RTL-safe via flex justify) */}
+        <span
+          className={`flex items-center w-11 h-[26px] rounded-full p-[3px] shrink-0 transition-colors ${
+            online ? 'justify-end bg-primary-500' : 'justify-start bg-white/20'
+          }`}
+          aria-hidden="true"
+        >
+          <span className={`w-5 h-5 rounded-full ${online ? 'bg-[#0F1A14]' : 'bg-white'}`} />
+        </span>
       </button>
 
       {/* Divider */}
-      <div className="w-px h-8 shrink-0 bg-glass-border" />
+      <div className="w-px h-8 shrink-0 bg-white/15" />
 
       {/* Menu trigger */}
       <button
         onClick={onMenuOpen}
         aria-label={t('washer.dashboard.openMenu')}
-        className="px-3 py-2 flex items-center justify-center"
+        className="ps-3 pe-4 py-2 min-h-[44px] flex items-center justify-center"
       >
-        <Menu className="h-4 w-4 text-ink-muted" />
+        <Menu className="h-5 w-5 text-white/80" />
       </button>
     </div>
   )
@@ -146,7 +140,7 @@ function TierBanner({ profile, t }) {
       className="fixed inset-x-4 z-50 flex items-center gap-3 rounded-2xl px-4 py-3 shadow-lg"
       style={{
         top: 'max(5.5rem, calc(env(safe-area-inset-top, 0px) + 5.5rem))',
-        background: wentUp ? 'rgba(38,181,95,0.95)' : 'rgba(26,29,39,0.92)',
+        background: wentUp ? '#0A6A36' : '#0F1A14',
         backdropFilter: 'blur(12px)',
         border: '1px solid rgba(255,255,255,0.12)',
       }}
@@ -168,13 +162,12 @@ function TierBanner({ profile, t }) {
 // now live via useTodayEarnings). Semantic tokens adapt to washer light/dark.
 function EarningsWidget({ t, amount }) {
   return (
-    <div className="px-3.5 py-2.5 rounded-2xl text-end shrink-0 bg-glass border border-glass-border backdrop-blur-xl shadow-glass dark:shadow-glass-dark">
-      <p className="text-[10px] font-semibold tracking-[0.4px] leading-none text-ink-muted">
+    <div className="min-w-[76px] px-3.5 py-2 rounded-[20px] text-center shrink-0 bg-surface-elevated border border-edge shadow-float dark:shadow-glass-dark">
+      <p className="text-[12px] font-medium leading-none text-ink-muted">
         {t('washer.dashboard.today')}
       </p>
-      {/* dir="ltr" keeps ₪ left-of-number in RTL bidi context. primary-700 in
-          light mode (the mint accent fails contrast on the light glass). */}
-      <p className="text-[16px] font-extrabold tracking-[-0.3px] mt-0.5 text-primary-700 dark:text-accent" dir="ltr">
+      {/* dir="ltr" keeps ₪ left-of-number in RTL bidi context. */}
+      <p className="text-[20px] font-extrabold tracking-[-0.3px] mt-1 text-ink tabular-nums" dir="ltr">
         {amount == null ? '₪—' : `₪${Math.round(amount)}`}
       </p>
     </div>
@@ -392,6 +385,7 @@ export default function WasherDashboard() {
           activeJob={activeJob}
           onJobPinTap={handleJobPinTap}
           recenterRef={recenterRef}
+          payout={payoutForTier(profile?.current_tier)}
         />
       </Suspense>
 
@@ -426,7 +420,7 @@ export default function WasherDashboard() {
       {/* ── GPS permission banners ── */}
       {permissionState === 'idle' && (
         <div className="absolute inset-0 z-50 flex items-center justify-center p-6">
-          <div className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-6 flex flex-col gap-4 max-w-sm w-full shadow-glass">
+          <div className="bg-glass border border-glass-border rounded-glass p-6 flex flex-col gap-4 max-w-sm w-full shadow-glass">
             <p className="text-base font-bold text-ink">{t('washer.dashboard.locationPrompt.title')}</p>
             <p className="text-sm text-ink-muted">{t('washer.dashboard.locationPrompt.body')}</p>
             <button onClick={requestPermission} className="btn-primary">
@@ -438,7 +432,7 @@ export default function WasherDashboard() {
 
       {permissionState === 'denied' && (
         <div className="absolute inset-0 z-50 flex items-center justify-center p-6">
-          <div className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-6 flex flex-col gap-3 max-w-sm w-full shadow-glass">
+          <div className="bg-glass border border-glass-border rounded-glass p-6 flex flex-col gap-3 max-w-sm w-full shadow-glass">
             <p className="text-base font-bold text-ink">{t('washer.dashboard.locationDenied.title')}</p>
             <p className="text-sm text-ink-muted">{t('washer.dashboard.locationDenied.body')}</p>
           </div>

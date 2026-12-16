@@ -51,7 +51,7 @@ export default function WelcomeIntroModal({ open, onClose, onSelectRole }) {
             onClick={e => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="relative px-6 pt-6 pb-4 shrink-0 bg-gradient-to-b from-primary-50 to-transparent dark:from-primary-500/10">
+            <div className="relative px-6 pt-6 pb-4 shrink-0 bg-primary-50 dark:bg-primary-500/10">
               <button
                 type="button"
                 onClick={onClose}
@@ -70,7 +70,7 @@ export default function WelcomeIntroModal({ open, onClose, onSelectRole }) {
 
             {/* How it works */}
             <div className="flex-1 min-h-0 overflow-y-auto px-6 py-2">
-              <p className="text-[11px] font-semibold text-primary-600 dark:text-accent uppercase tracking-wide mb-3">
+              <p className="text-[13px] font-semibold text-primary-700 dark:text-accent mb-3">
                 {t('landing.intro.howItWorks')}
               </p>
               <motion.ol
@@ -83,9 +83,9 @@ export default function WelcomeIntroModal({ open, onClose, onSelectRole }) {
                   <motion.li key={key} variants={stepVariants} className="flex items-start gap-3">
                     <div className="relative shrink-0">
                       <div className="rounded-xl bg-primary-50 dark:bg-primary-500/15 p-2.5">
-                        <Icon className="h-5 w-5 text-primary-500" />
+                        <Icon className="h-5 w-5 text-primary-700" />
                       </div>
-                      <span className="absolute -top-1.5 -start-1.5 h-5 w-5 rounded-full bg-primary-500 text-white text-[10px] font-bold flex items-center justify-center">
+                      <span className="absolute -top-1.5 -start-1.5 h-5 w-5 rounded-full bg-primary-500 text-onbrand text-[11px] font-bold flex items-center justify-center">
                         {i + 1}
                       </span>
                     </div>
@@ -103,7 +103,7 @@ export default function WelcomeIntroModal({ open, onClose, onSelectRole }) {
 
             {/* Role chooser — splits into the two registration flows */}
             <div className="px-6 pb-6 pt-3 shrink-0 flex flex-col gap-2.5">
-              <p className="text-[11px] font-semibold text-primary-600 dark:text-accent uppercase tracking-wide text-center">
+              <p className="text-[13px] font-semibold text-primary-700 dark:text-accent text-center">
                 {t('landing.intro.chooseRole')}
               </p>
 
@@ -112,7 +112,7 @@ export default function WelcomeIntroModal({ open, onClose, onSelectRole }) {
                 whileTap={{ scale: 0.98 }}
                 transition={SPRING}
                 onClick={() => onSelectRole('consumer')}
-                className="flex items-center gap-3 w-full text-start rounded-2xl bg-primary-600 text-white px-4 py-3.5"
+                className="flex items-center gap-3 w-full text-start rounded-[20px] bg-primary-500 text-onbrand px-4 py-3.5"
               >
                 <div className="rounded-xl bg-white/20 p-2 shrink-0">
                   <Car className="h-5 w-5 text-white" />
@@ -132,7 +132,7 @@ export default function WelcomeIntroModal({ open, onClose, onSelectRole }) {
                 className="flex items-center gap-3 w-full text-start rounded-2xl border-2 border-primary-200 dark:border-primary-500/40 px-4 py-3.5"
               >
                 <div className="rounded-xl bg-primary-50 dark:bg-primary-500/15 p-2 shrink-0">
-                  <Sparkles className="h-5 w-5 text-primary-600 dark:text-accent" />
+                  <Sparkles className="h-5 w-5 text-primary-700 dark:text-accent" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold text-ink leading-tight">{t('landing.intro.roleWasher')}</p>

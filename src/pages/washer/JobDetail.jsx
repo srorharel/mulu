@@ -169,8 +169,7 @@ export default function JobDetail() {
               <button
                 onClick={acceptJob}
                 disabled={accepting}
-                className="w-full h-[54px] rounded-2xl bg-gradient-to-b from-primary-500 to-primary-700 text-white font-extrabold text-[16px] flex items-center justify-center gap-2 disabled:opacity-50"
-                style={{ boxShadow: '0 8px 22px rgba(38,181,95,0.40), inset 0 1px 0 rgba(255,255,255,0.3)' }}
+                className="w-full h-14 rounded-full bg-primary-500 text-onbrand font-bold text-[17px] flex items-center justify-center gap-2 active:bg-primary-600 disabled:opacity-50"
               >
                 {accepting && <Loader2 className="h-5 w-5 animate-spin" />}
                 {accepting ? t('washer.jobDetail.accepting') : t('washer.jobDetail.acceptJob')}

@@ -47,7 +47,7 @@ export default function CallSheet() {
       >
         <div
           className="w-24 h-24 rounded-full flex items-center justify-center text-4xl font-bold border-4 border-white/20 shadow-xl"
-          style={{ background: 'linear-gradient(135deg, #9CDEB6, #26B55F)' }}
+          style={{ background: '#D3F3DF', color: '#0A6A36' }}
         >
           {initials}
         </div>

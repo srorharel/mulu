@@ -79,7 +79,7 @@ export default function ResetPassword() {
       <div className="bg-mesh flex flex-col min-h-full px-5 py-10 items-center justify-center overflow-y-auto">
         <GlassCard className="p-8 flex flex-col items-center gap-6 text-center max-w-sm w-full">
           <div className="rounded-full bg-primary-50 p-4">
-            <CheckCircle2 className="h-9 w-9 text-primary-500" />
+            <CheckCircle2 className="h-9 w-9 text-primary-700" />
           </div>
           <div>
             <h1 className="text-2xl font-bold mb-2">{t('reset.doneTitle')}</h1>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  ChevronRight, User, MapPin, Sparkles, Gift,
+  ChevronRight, ArrowLeft, MapPin, Sparkles, Gift,
   ShieldCheck, Lock, RefreshCw, Droplets, Search, Navigation, Clock,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -14,6 +14,8 @@ import PageShell from '../../components/ui/PageShell.jsx'
 import GlassCard from '../../components/ui/GlassCard.jsx'
 import MotionButton from '../../components/ui/MotionButton.jsx'
 import WashMark from '../../components/ui/WashMark.jsx'
+import IsraeliPlate from '../../components/ui/IsraeliPlate.jsx'
+import { formatPlate } from '../../lib/formatPlate.js'
 import Editable from '../../components/editable/Editable.jsx'
 
 // Derive up to 2 initials from profile.full_name, falling back to the email prefix.
@@ -34,23 +36,24 @@ function greetingKey() {
   return 'evening'
 }
 
-// Live tracking card: status → progress fraction + stage icon. Keys match the
-// order state machine's active set; pct drives the progress bar.
+// Live wash card: status → stage icon + which of the 5 tracking steps is
+// current (same mapping as OrderTracking's step tracker).
 const ACTIVE_META = {
-  pending:          { pct: 12, icon: Search },
-  accepted:         { pct: 32, icon: Navigation },
-  en_route:         { pct: 52, icon: Navigation },
-  arrived:          { pct: 70, icon: MapPin },
-  in_progress:      { pct: 88, icon: Droplets },
-  pending_approval: { pct: 96, icon: Clock },
+  pending:          { step: 0, icon: Search },
+  accepted:         { step: 1, icon: Navigation },
+  en_route:         { step: 2, icon: Navigation },
+  arrived:          { step: 2, icon: MapPin },
+  in_progress:      { step: 3, icon: Droplets },
+  pending_approval: { step: 3, icon: Clock },
 }
-const ACTIVE_FALLBACK = { pct: 10, icon: Sparkles }
+const ACTIVE_FALLBACK = { step: 0, icon: Sparkles }
+const STEP_KEYS = ['requested', 'assigned', 'enRoute', 'washing', 'complete']
 
-// Tinted icon chip used by the why-MULU rows.
-function IconChip({ icon: Icon }) {
+// Tinted icon tile used by the why-MULU tiles and the shortcut rows.
+function IconTile({ icon: Icon, className = '' }) {
   return (
-    <div className="w-11 h-11 rounded-[14px] bg-primary-50 text-primary-700 flex items-center justify-center shrink-0">
-      <Icon className="h-[22px] w-[22px]" />
+    <div className={`w-10 h-10 rounded-[13px] bg-primary-50 text-primary-700 flex items-center justify-center shrink-0 ${className}`}>
+      <Icon className="h-5 w-5" />
     </div>
   )
 }
@@ -128,36 +131,30 @@ export default function ConsumerHome() {
     <PageShell>
       <div className="bg-mesh min-h-full flex flex-col">
 
-        {/* ── Header ── */}
-        <div className="px-5 pt-4 pb-2 flex items-center justify-between shrink-0">
-          <WashMark />
-          <button
-            type="button"
-            onClick={() => navigate('/profile')}
-            aria-label={t('nav.profile')}
-            className="w-[38px] h-[38px] rounded-[14px] flex items-center justify-center text-white font-bold text-[14px] shadow-[0_2px_6px_rgba(38,181,95,0.3)]"
-            style={{ background: 'linear-gradient(135deg, #B9E5CB, #47D17F)' }}
-          >
-            {initials ?? <User className="h-5 w-5" />}
-          </button>
+        {/* ── Header: avatar + greeting · logo ── */}
+        <div className="px-5 pt-5 pb-1 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => navigate('/profile')}
+              aria-label={t('nav.profile')}
+              className="w-11 h-11 rounded-full bg-primary-100 text-primary-800 flex items-center justify-center font-bold text-[16px] shrink-0"
+            >
+              {initials ?? firstName.slice(0, 1)}
+            </button>
+            <h1 className="text-[21px] font-bold text-ink tracking-[-0.3px] leading-tight truncate">{greeting}</h1>
+          </div>
+          <WashMark size={40} className="rounded-xl" />
         </div>
 
-        {/* ── Greeting ── */}
-        <div className="px-5 pt-1 pb-4 shrink-0">
-          <p className="text-[13px] font-medium text-ink-muted tracking-[0.2px]">{greeting}</p>
-        </div>
-
-        {/* ── Scrollable content ── */}
-        <div className="flex-1 px-4 flex flex-col gap-3 pb-2">
+        <div className="flex-1 px-4 pt-3 flex flex-col gap-3.5 pb-2">
 
           {/* Active orders — the live wash. Time-sensitive → the most prominent
-              card on the screen: elevated white surface, green glow, a pulsing
-              "live" dot, stage icon, bold heading, and a status progress bar. */}
+              element on the screen: a dark ink card with a pulsing "live" chip,
+              stage icon, heading, and the 5-step progress bar. */}
           {activeOrders.length > 0 && (
-            <div className="flex flex-col gap-2.5" data-testid="active-orders">
-              <p className="text-[11px] font-semibold text-ink-muted uppercase tracking-[0.4px] px-1">
-                {t('consumer.home.activeOrders')}
-              </p>
+            <section className="flex flex-col gap-2.5" data-testid="active-orders">
+              <h2 className="sr-only">{t('consumer.home.activeOrders')}</h2>
               {activeOrders.map(o => {
                 const meta = ACTIVE_META[o.status] ?? ACTIVE_FALLBACK
                 const StatusIcon = meta.icon
@@ -168,73 +165,91 @@ export default function ConsumerHome() {
                     type="button"
                     onClick={() => navigate(`/order/${o.id}`)}
                     aria-label={heading}
-                    className="w-full text-start rounded-[18px] bg-surface-elevated border border-primary-300 shadow-[0_10px_28px_rgba(38,181,95,0.22)] p-4"
+                    className="w-full text-start rounded-[28px] bg-[#0E1C15] text-white p-[18px] shadow-float"
                   >
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <span className="relative flex h-2.5 w-2.5">
-                          <span className="absolute inline-flex h-full w-full rounded-full bg-primary-700 opacity-60 animate-ping" />
-                          <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-primary-700" />
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 h-7 px-3 rounded-full bg-primary-500/[0.16] text-[#7BE3A6] text-[13px] font-bold">
+                        <span className="relative flex h-2 w-2">
+                          <span className="absolute inline-flex h-full w-full rounded-full bg-primary-500 opacity-70 animate-ping motion-reduce:animate-none" />
+                          <span className="relative inline-flex h-2 w-2 rounded-full bg-primary-500" />
                         </span>
-                        <span className="text-[11px] font-bold text-primary-700 uppercase tracking-[0.5px]">
-                          {t('consumer.tracking.live')}
-                        </span>
-                      </div>
-                      <ChevronRight className="h-[18px] w-[18px] text-primary-700 rtl:rotate-180" strokeWidth={2.5} />
+                        {t('consumer.tracking.live')}
+                      </span>
+                      <span className="w-[34px] h-[34px] rounded-full bg-white/10 flex items-center justify-center">
+                        <ChevronRight className="h-[18px] w-[18px] rtl:rotate-180" strokeWidth={2.4} />
+                      </span>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-[15px] bg-primary-50 text-primary-700 flex items-center justify-center shrink-0">
-                        <StatusIcon className="h-[24px] w-[24px]" />
+                    <div className="flex items-center gap-3.5 mt-3.5">
+                      <div className="w-[52px] h-[52px] rounded-2xl bg-primary-500/[0.16] text-primary-400 flex items-center justify-center shrink-0">
+                        <StatusIcon className="h-[26px] w-[26px]" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[16px] font-extrabold text-ink leading-tight truncate">{heading}</p>
+                        <p className="text-[20px] font-bold leading-tight tracking-[-0.3px] truncate">{heading}</p>
                         {o.address_label && (
-                          <p className="text-[12px] text-ink-muted truncate mt-0.5">{o.address_label}</p>
+                          <p className="text-[14px] text-white/[0.72] truncate mt-0.5">{o.address_label}</p>
                         )}
                       </div>
                     </div>
-                    <div className="mt-3.5 h-1.5 rounded-full bg-primary-100 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-primary-700 transition-all duration-500"
-                        style={{ width: `${meta.pct}%` }}
-                      />
+                    <div className="grid grid-cols-5 gap-[5px] mt-[18px]" aria-hidden="true">
+                      {STEP_KEYS.map((k, i) => (
+                        <span key={k} className="h-1.5 rounded-full bg-white/[0.14] overflow-hidden">
+                          <span
+                            className="block h-full rounded-full bg-primary-500"
+                            style={{ width: i < meta.step ? '100%' : i === meta.step ? '50%' : '0%' }}
+                          />
+                        </span>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-5 gap-[5px] mt-2 text-[12px] text-white/60">
+                      {STEP_KEYS.map((k, i) => (
+                        <span key={k} className={i === meta.step ? 'text-white font-semibold' : ''}>
+                          {t(`consumer.tracking.step.${k}`)}
+                        </span>
+                      ))}
                     </div>
                   </MotionButton>
                 )
               })}
-            </div>
+            </section>
           )}
 
-          {/* ── Hero booking CTA — the single dominant action ── */}
+          {/* ── Hero booking CTA — the single dominant action: brand-green card,
+                ink type, ink pill. Decorative soap-bubble rings, aria-hidden. ── */}
           <Editable id="consumer.home.hub.hero">
           <MotionButton
             type="button"
             onClick={() => navigate('/book')}
             aria-label={t('consumer.home.hub.heroCta')}
-            className="w-full text-start rounded-[20px] border-none bg-gradient-to-br from-primary-500 to-primary-700 p-6 shadow-[0_10px_30px_rgba(38,181,95,0.35)]"
+            className="relative w-full overflow-hidden text-start rounded-[28px] border-none bg-primary-500 p-[22px]"
           >
-            <div className="flex items-center gap-1.5 text-white/80 text-[12px] font-semibold">
-              <Sparkles className="h-[15px] w-[15px]" />
-              <span>{t('consumer.home.hub.heroEyebrow')}</span>
+            <span aria-hidden="true" className="absolute -top-10 -end-9 w-[150px] h-[150px] rounded-full border-2 border-white/[0.42]" />
+            <span aria-hidden="true" className="absolute top-[70px] end-16 w-[58px] h-[58px] rounded-full bg-white/[0.22]" />
+            <span aria-hidden="true" className="absolute top-[82px] end-[76px] w-3.5 h-2 rounded-full bg-white/70 -rotate-[30deg]" />
+            <span aria-hidden="true" className="absolute top-32 end-5 w-[26px] h-[26px] rounded-full border-2 border-white/50" />
+            <div className="relative flex flex-col items-start">
+              <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary-900">
+                <Sparkles className="h-4 w-4" />
+                {t('consumer.home.hub.heroEyebrow')}
+              </span>
+              <p className="mt-2.5 max-w-[220px] text-[30px] font-extrabold leading-[1.1] tracking-[-0.6px] text-onbrand">
+                {t('consumer.home.hub.heroTitle')}
+              </p>
+              <p className="mt-1.5 text-[15px] text-primary-900">
+                {t('consumer.home.hub.heroSubtitle')}
+              </p>
+              <span className="mt-[18px] inline-flex items-center gap-2.5 h-[52px] px-[22px] rounded-full bg-onbrand text-white text-[16px] font-bold">
+                {t('consumer.home.hub.heroCta')}
+                <ArrowLeft className="h-[18px] w-[18px] text-primary-500 ltr:rotate-180" strokeWidth={2.4} />
+              </span>
             </div>
-            <p className="text-white text-[24px] font-extrabold tracking-[-0.5px] leading-[1.15] mt-2.5">
-              {t('consumer.home.hub.heroTitle')}
-            </p>
-            <p className="text-white/85 text-[14px] mt-1.5">
-              {t('consumer.home.hub.heroSubtitle')}
-            </p>
-            <span className="mt-5 w-full inline-flex items-center justify-center gap-1.5 bg-white text-primary-700 font-bold text-[15px] rounded-2xl py-3 shadow-sm">
-              {t('consumer.home.hub.heroCta')}
-              <ChevronRight className="h-[17px] w-[17px] rtl:rotate-180" strokeWidth={2.5} />
-            </span>
           </MotionButton>
           </Editable>
 
           {/* First-wash gift strip */}
           {firstWashEligible && (
-            <div className="bg-primary-50 border border-primary-100 rounded-glass px-4 py-3 flex items-center gap-2.5">
-              <Gift className="h-[18px] w-[18px] text-primary-700 shrink-0" />
-              <p className="text-[12px] font-bold text-primary-700">
+            <div className="bg-primary-50 border border-primary-100 rounded-[22px] px-4 py-3.5 flex items-center gap-3">
+              <IconTile icon={Gift} className="bg-primary-100" />
+              <p className="text-[15px] font-bold text-primary-800">
                 {t('consumer.home.hub.firstWashBadge', { percent: FIRST_WASH_DISCOUNT_PERCENT })}
               </p>
             </div>
@@ -246,16 +261,14 @@ export default function ConsumerHome() {
               type="button"
               onClick={() => navigate('/book')}
               aria-label={t('consumer.home.hub.rebookTitle')}
-              className="flex items-center gap-3 w-full text-start rounded-glass bg-glass border border-glass-border backdrop-blur-xl shadow-glass px-4 py-3"
+              className="flex items-center gap-3 w-full text-start rounded-[22px] bg-surface-elevated border border-edge shadow-glass px-4 py-3.5"
             >
-              <div className="w-9 h-9 rounded-[11px] bg-primary-50 text-primary-700 flex items-center justify-center shrink-0">
-                <RefreshCw className="h-[18px] w-[18px]" />
-              </div>
+              <IconTile icon={RefreshCw} />
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-bold text-ink leading-tight">{t('consumer.home.hub.rebookTitle')}</p>
-                <p className="text-[11px] text-ink-muted truncate">{vehicleLabel}</p>
+                <p className="text-[16px] font-semibold text-ink leading-tight">{t('consumer.home.hub.rebookTitle')}</p>
+                <p className="text-[13px] text-ink-muted truncate mt-0.5">{vehicleLabel}</p>
               </div>
-              <ChevronRight className="h-4 w-4 text-ink-subtle shrink-0 rtl:rotate-180" />
+              {topVehicle?.plate && <IsraeliPlate size="sm" number={formatPlate(topVehicle.plate)} />}
             </MotionButton>
           )}
 
@@ -266,48 +279,38 @@ export default function ConsumerHome() {
               type="button"
               onClick={() => navigate('/book')}
               aria-label={reWash.title}
-              className={`flex items-center gap-3 w-full text-start rounded-glass border backdrop-blur-xl shadow-glass px-4 py-3.5 ${
-                reWash.tone === 'due' ? 'bg-primary-50 border-primary-100' : 'bg-glass border-glass-border'
+              className={`flex items-center gap-3 w-full text-start rounded-[22px] border px-4 py-3.5 ${
+                reWash.tone === 'due' ? 'bg-primary-50 border-primary-100' : 'bg-surface-elevated border-edge shadow-glass'
               }`}
             >
-              <div className={`w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0 ${
-                reWash.tone === 'due' ? 'bg-primary-100 text-primary-700' : 'bg-primary-50 text-primary-700'
-              }`}>
-                {reWash.tone === 'due'
-                  ? <Droplets className="h-[22px] w-[22px]" />
-                  : <Sparkles className="h-[22px] w-[22px]" />}
-              </div>
+              <IconTile icon={reWash.tone === 'due' ? Droplets : Sparkles} className={reWash.tone === 'due' ? 'bg-primary-100' : ''} />
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-bold text-ink leading-tight">{reWash.title}</p>
-                <p className="text-[11px] text-ink-muted mt-0.5">{reWash.body}</p>
+                <p className="text-[15px] font-semibold text-ink leading-tight">{reWash.title}</p>
+                <p className="text-[13px] text-ink-muted mt-0.5">{reWash.body}</p>
               </div>
-              <ChevronRight className="h-4 w-4 text-ink-subtle shrink-0 rtl:rotate-180" />
+              <ChevronRight className="h-5 w-5 text-ink-subtle shrink-0 rtl:rotate-180" />
             </MotionButton>
             </Editable>
           )}
 
-          {/* Why MULU */}
-          <GlassCard className="p-4">
-            <p className="text-[10px] font-bold text-primary-700 uppercase tracking-[0.4px] mb-3">
-              {t('consumer.home.hub.whyTitle')}
-            </p>
-            <div className="flex flex-col gap-3">
+          {/* Why MULU — three equal tiles */}
+          <section className="flex flex-col gap-2.5 pt-1">
+            <h2 className="text-[18px] font-bold text-ink px-1">{t('consumer.home.hub.whyTitle')}</h2>
+            <div className="grid grid-cols-3 gap-2.5">
               {reasons.map((r, i) => (
-                <div key={i} className="flex items-center gap-3">
-                  <IconChip icon={r.icon} />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-bold text-ink leading-tight">{r.title}</p>
-                    <p className="text-[11px] text-ink-muted mt-0.5 leading-snug">{r.body}</p>
-                  </div>
+                <div key={i} className="bg-surface-elevated border border-edge rounded-[20px] px-3 py-3.5 flex flex-col gap-2">
+                  <IconTile icon={r.icon} className="w-[38px] h-[38px] rounded-xl" />
+                  <p className="text-[14px] font-bold text-ink leading-tight">{r.title}</p>
+                  <p className="text-[13px] text-ink-muted leading-snug">{r.body}</p>
                 </div>
               ))}
             </div>
-          </GlassCard>
+          </section>
 
           {/* Service-area note */}
           <div className="flex items-center justify-center gap-1.5 text-ink-subtle pt-1 pb-2">
-            <MapPin className="h-[13px] w-[13px]" />
-            <p className="text-[11px] font-medium">{t('consumer.home.hub.serviceArea')}</p>
+            <MapPin className="h-3.5 w-3.5" />
+            <p className="text-[13px] font-medium">{t('consumer.home.hub.serviceArea')}</p>
           </div>
         </div>
       </div>

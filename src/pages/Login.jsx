@@ -125,7 +125,7 @@ export default function Login() {
                 </div>
                 {errors.password && <p className="field-error">{errors.password.message}</p>}
                 <p className="text-end mt-1.5">
-                  <Link to="/forgot-password" className="text-xs text-primary-600 font-medium">
+                  <Link to="/forgot-password" className="text-xs text-primary-700 font-medium">
                     {t('auth.forgotPassword')}
                   </Link>
                 </p>
@@ -152,7 +152,7 @@ export default function Login() {
             <div className="flex items-center justify-center gap-5 pt-1 text-[11px] text-neutral-500">
               {TRUST.map(({ icon: Icon, key }) => (
                 <span key={key} className="inline-flex items-center gap-1">
-                  <Icon className="h-3.5 w-3.5 text-primary-500" />
+                  <Icon className="h-3.5 w-3.5 text-primary-700" />
                   {t(`auth.trust.${key}`)}
                 </span>
               ))}
@@ -162,7 +162,7 @@ export default function Login() {
 
         <motion.p variants={itemVariants} className="text-center text-sm text-neutral-500">
           {t('auth.newToWash')}{' '}
-          <Link to="/signup/customer" className="text-primary-600 font-semibold">{t('auth.createAccount')}</Link>
+          <Link to="/signup/customer" className="text-primary-700 font-semibold">{t('auth.createAccount')}</Link>
         </motion.p>
       </motion.div>
     </div>

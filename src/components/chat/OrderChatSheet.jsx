@@ -26,14 +26,14 @@ function ChatBubble({ message, isOwn, senderName, actions }) {
       <div className={`flex items-center gap-1 ${isOwn ? 'flex-row-reverse' : ''}`}>
         <div className={`max-w-[75%] rounded-2xl px-3.5 py-2.5 ${
           isOwn
-            ? 'bg-accent text-white rounded-ee-sm'
-            : 'bg-glass border border-glass-border backdrop-blur-sm text-ink rounded-es-sm'
+            ? 'bg-primary-500 text-onbrand rounded-ee-sm'
+            : 'bg-glass border border-glass-border text-ink rounded-es-sm'
         }`}>
           <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">{message.body}</p>
         </div>
         {actions}
       </div>
-      <span className="text-[11px] text-ink-muted/50 px-1">{formatTime(message.created_at)}</span>
+      <span className="text-[12px] text-ink-subtle px-1">{formatTime(message.created_at)}</span>
     </div>
   )
 }
@@ -253,7 +253,7 @@ export default function OrderChatSheet({ open, orderId, orderStatus, otherPartyN
                 <p className="text-xs text-ink-muted">{t('moderation.blockedBanner')}</p>
                 <button
                   onClick={handleUnblock}
-                  className="text-xs font-semibold text-accent shrink-0"
+                  className="text-xs font-semibold text-primary-700 dark:text-accent shrink-0"
                 >
                   {t('moderation.unblock')}
                 </button>
@@ -279,7 +279,7 @@ export default function OrderChatSheet({ open, orderId, orderStatus, otherPartyN
                   <button
                     onClick={handleSend}
                     disabled={!text.trim() || sending}
-                    className="shrink-0 rounded-xl p-2 bg-accent text-white disabled:opacity-40 transition-opacity"
+                    className="shrink-0 rounded-full p-2.5 bg-primary-500 text-onbrand disabled:opacity-40 transition-opacity"
                     style={{ minHeight: 44, minWidth: 44 }}
                     aria-label={t('chat.send')}
                   >

@@ -306,7 +306,7 @@
         "totalVat": "סה״כ",
         "vatBreakdown": "כולל מע\"מ {{rate}}% (₪{{amount}})",
         "includesVat": "כולל מע\"מ {{rate}}% (₪{{amount}})",
-        "firstWashBadge": "🎁 {{percent}}% הנחה · שטיפה ראשונה"
+        "firstWashBadge": "{{percent}}% הנחה ראשונה"
       },
       "submit": {
         "needsPhotos": "הוסיפו את כל 4 תמונות הרכב כדי להמשיך"
@@ -509,6 +509,7 @@
       },
       "eta": {
         "arrivingIn": "מגיע בעוד",
+        "minUnit": "דק׳",
         "placeholder": "~15 דק׳"
       },
       "washer": {

@@ -82,7 +82,7 @@ export default function VehiclePickerSheet({ open, vehicles, selectedId, onSelec
                     )}
                   </div>
                   {v.is_default && (
-                    <span className="shrink-0 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-accent-muted border border-primary-200 text-[10px] font-semibold text-primary-700 uppercase tracking-wide">
+                    <span className="shrink-0 px-2 py-0.5 rounded-md bg-primary-50 dark:bg-accent-muted border border-primary-200 text-[13px] font-semibold text-primary-700 ">
                       {t('consumer.vehicles.defaultBadge')}
                     </span>
                   )}

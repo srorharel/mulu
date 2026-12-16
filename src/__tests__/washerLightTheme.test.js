@@ -63,10 +63,16 @@ describe('washer light theme — dimmed surfaces', () => {
     expect(elevated).not.toMatch(WHITEISH)
   })
 
-  it('keeps the global :root light --color-surface as #fafafa (consumer unchanged)', () => {
+  it('keeps the global :root light surfaces at the consumer values (MULU Fresh canvas + white cards)', () => {
     const rootBody = blockBody(css, ':root')
     expect(rootBody).not.toBeNull()
-    expect(cssVar(rootBody, '--color-surface')).toBe('#fafafa')
-    expect(cssVar(rootBody, '--color-surface-elevated')).toBe('#ffffff')
+    expect(cssVar(rootBody, '--color-surface')?.toLowerCase()).toBe('#f2f5f3')
+    expect(cssVar(rootBody, '--color-surface-elevated')?.toLowerCase()).toBe('#ffffff')
+  })
+
+  it('dims the washer page surface below the consumer canvas', () => {
+    const body = blockBody(css, '[data-layout="washer"]:not(.dark)')
+    const rootBody = blockBody(css, ':root')
+    expect(cssVar(body, '--color-surface')).not.toBe(cssVar(rootBody, '--color-surface'))
   })
 })

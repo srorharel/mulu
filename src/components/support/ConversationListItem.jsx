@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 
 const STATUS_COLORS = {
   pending_agent: 'text-warning-600 bg-warning-50',
-  assigned:      'text-accent bg-accent-muted',
+  assigned:      'text-primary-800 dark:text-accent bg-accent-muted',
   open:          'text-ink-muted bg-surface-elevated',
   resolved:      'text-success-600 bg-success-50',
   closed:        'text-ink-muted bg-surface-elevated',
@@ -47,7 +47,7 @@ export default function ConversationListItem({ conversation, unread, onClick }) 
     >
       {/* Avatar */}
       <div className="shrink-0 h-10 w-10 rounded-full bg-accent-muted flex items-center justify-center">
-        <span className="text-sm font-bold text-accent">
+        <span className="text-sm font-bold text-primary-700 dark:text-accent">
           {title.slice(0, 1).toUpperCase()}
         </span>
       </div>

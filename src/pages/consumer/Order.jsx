@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronRight, Loader2, MapPin, User, Check, ParkingSquare, Car, Camera } from 'lucide-react'
+import { ArrowLeft, Loader2, MapPin, Check, ParkingSquare, Car, Camera, Gift } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase.js'
 import { useReverseGeocode } from '../../lib/geocode.js'
@@ -13,7 +13,6 @@ import { formatPlate } from '../../lib/formatPlate.js'
 import PageShell from '../../components/ui/PageShell.jsx'
 import GlassCard from '../../components/ui/GlassCard.jsx'
 import MotionButton from '../../components/ui/MotionButton.jsx'
-import WashMark from '../../components/ui/WashMark.jsx'
 import IsraeliPlate from '../../components/ui/IsraeliPlate.jsx'
 import LocationSheet from '../../components/consumer/LocationSheet.jsx'
 import LicensePlatePicker from '../../components/consumer/LicensePlatePicker.jsx'
@@ -23,60 +22,33 @@ import SaveVehicleDialog from '../../components/consumer/SaveVehicleDialog.jsx'
 import FirstWashGiftModal from '../../components/consumer/FirstWashGiftModal.jsx'
 import Editable from '../../components/editable/Editable.jsx'
 
-// Derive up to 2 initials from profile.full_name, falling back to the email prefix.
-function getInitials(profile, user) {
-  const name = profile?.full_name || ''
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length >= 2) return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  const emailPrefix = user?.email?.split('@')[0] || ''
-  return emailPrefix.slice(0, 2).toUpperCase() || null
-}
-
-// Return a time-of-day greeting key: morning / afternoon / evening.
-function greetingKey() {
-  const h = new Date().getHours()
-  if (h < 12) return 'morning'
-  if (h < 17) return 'afternoon'
-  return 'evening'
-}
-
-// Tinted icon chip for a booking step. When the step is satisfied it gains a
-// small green check badge — a glance shows what's done and what's left.
-function StepIcon({ icon: Icon, complete }) {
-  return (
-    <div className="relative w-11 h-11 rounded-[14px] bg-primary-50 text-primary-700 flex items-center justify-center shrink-0">
-      <Icon className="h-[22px] w-[22px]" />
-      {complete && (
-        <span className="absolute -top-1 -end-1 w-[18px] h-[18px] rounded-full bg-primary-600 border-2 border-white flex items-center justify-center">
-          <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
-        </span>
-      )}
-    </div>
+// Step badge for a booking card: a tinted icon tile while the step is open,
+// a solid brand-green check once it's satisfied — a glance shows what's left.
+function StepBadge({ icon: Icon, complete }) {
+  return complete ? (
+    <span className="w-9 h-9 rounded-full bg-primary-500 text-onbrand flex items-center justify-center shrink-0">
+      <Check className="h-[18px] w-[18px]" strokeWidth={3} />
+    </span>
+  ) : (
+    <span className="w-9 h-9 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center shrink-0">
+      <Icon className="h-[18px] w-[18px]" />
+    </span>
   )
 }
 
 // Confirmed vehicle summary — shown when a vehicle is selected (saved or free-text confirmed).
-function ConfirmedVehicleDisplay({ licenseData, onChangeVehicle, t }) {
+function ConfirmedVehicleDisplay({ licenseData, t }) {
   return (
-    <div dir="ltr">
-      <div className="flex items-center justify-between mb-2">
-        <IsraeliPlate number={formatPlate(licenseData.plate)} />
-        <div className="flex items-center gap-2 shrink-0">
-          <button type="button" onClick={onChangeVehicle} className="text-[11px] font-semibold text-primary-700 hover:underline">
-            {t('consumer.home.changeVehicle')}
-          </button>
-          <div className="w-[26px] h-[26px] rounded-full bg-primary-500 flex items-center justify-center shadow-[0_1px_3px_rgba(38,181,95,0.4)]">
-            <Check className="h-[14px] w-[14px] text-white" strokeWidth={3} />
-          </div>
-        </div>
+    <div className="flex items-center gap-3.5">
+      <IsraeliPlate number={formatPlate(licenseData.plate)} />
+      <div className="min-w-0">
+        <p className="text-[16px] font-semibold text-ink leading-snug truncate" dir="auto">
+          {[licenseData.make, licenseData.model, licenseData.year].filter(Boolean).join(' · ')}
+        </p>
+        <p className="mt-0.5 text-[13px] text-ink-muted truncate" dir="auto">
+          {[licenseData.color, licenseData.category ? t(`carLabels.${licenseData.category}`) : null].filter(Boolean).join(' · ')}
+        </p>
       </div>
-      <p className="text-[15px] font-bold text-ink leading-snug" dir="auto">
-        {[licenseData.make, licenseData.model, licenseData.year].filter(Boolean).join(' · ')}
-      </p>
-      <p className="mt-0.5 text-[12px] text-ink-muted" dir="auto">
-        {[licenseData.color, licenseData.category ? t(`carLabels.${licenseData.category}`) : null].filter(Boolean).join(' · ')}
-      </p>
     </div>
   )
 }
@@ -91,7 +63,7 @@ const LIVE_ORDER_STATUSES = ['pending', 'accepted', 'en_route', 'arrived', 'in_p
 
 export default function ConsumerOrder() {
   const navigate        = useNavigate()
-  const { user, profile } = useAuth()
+  const { user } = useAuth()
   const { position: gpsPosition, error: geoError, permissionState, requestPermission } = useGeolocation()
   const { t }           = useTranslation()
 
@@ -224,9 +196,14 @@ export default function ConsumerOrder() {
   const hasConfirmedAddress = !!pin?.address_number?.trim()
   const canSubmit = !!effectivePin && hasConfirmedAddress && licenseData.isValid && allPhotosUploaded && !undergroundNotesMissing && !outOfServiceArea
 
-  const initials = getInitials(profile, user)
-  const firstName = profile?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || ''
-  const greeting  = t(`consumer.home.greeting.${greetingKey()}`, { name: firstName })
+  // Back: return where the customer came from (Home, tracking's "another car"…);
+  // a cold deep link has no in-app history, so fall back to the launchpad.
+  function goBack() {
+    if ((window.history.state?.idx ?? 0) > 0) navigate(-1)
+    else navigate('/home')
+  }
+
+  const stepsDone = [hasConfirmedAddress, licenseData.isValid, allPhotosUploaded]
 
   const displayAddress = effectivePin
     ? (pin?.address_label ?? pinAddress ?? `${effectivePin.lat.toFixed(4)}, ${effectivePin.lng.toFixed(4)}`)
@@ -377,39 +354,49 @@ export default function ConsumerOrder() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <PageShell>
+    <PageShell noNav>
       <div className="bg-mesh min-h-full flex flex-col">
 
-        {/* ── Header ── */}
-        <div className="px-5 pt-4 pb-2 flex items-center justify-between shrink-0">
-          <WashMark />
-          <div
-            className="w-[38px] h-[38px] rounded-[14px] flex items-center justify-center text-white font-bold text-[14px] shadow-[0_2px_6px_rgba(38,181,95,0.3)]"
-            style={{ background: 'linear-gradient(135deg, #B9E5CB, #47D17F)' }}
+        {/* ── Focused-flow header: back · title (no tab bar while booking) ── */}
+        <div
+          className="px-4 pb-1 flex items-center justify-between shrink-0"
+          style={{ paddingTop: 'max(14px, env(safe-area-inset-top, 0px))' }}
+        >
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label={t('common.back')}
+            className="w-11 h-11 rounded-full bg-surface-elevated border border-edge text-ink flex items-center justify-center"
           >
-            {initials ?? <User className="h-5 w-5" />}
+            <ArrowLeft className="h-5 w-5 rtl:rotate-180" strokeWidth={2.2} />
+          </button>
+          <p className="text-[16px] font-semibold text-ink">{t('consumer.home.title')}</p>
+          <span className="w-11" aria-hidden="true" />
+        </div>
+
+        {/* ── Title + 3-step progress (location · vehicle · photos) ── */}
+        <div className="px-5 pt-2 pb-4 shrink-0 flex flex-col gap-2.5">
+          <h1 className="text-[27px] font-extrabold text-ink tracking-[-0.5px] leading-tight">
+            {t('consumer.home.subtitle')}
+          </h1>
+          <div className="grid grid-cols-3 gap-1.5" aria-hidden="true">
+            {stepsDone.map((done, i) => (
+              <span key={i} className={`h-[5px] rounded-full transition-colors ${done ? 'bg-primary-500' : 'bg-edge'}`} />
+            ))}
           </div>
         </div>
 
-        {/* ── Greeting + title ── */}
-        <div className="px-5 pt-1 pb-4 shrink-0">
-          <p className="text-[13px] font-medium text-ink-muted tracking-[0.2px]">{greeting}</p>
-          <h1 className="text-[26px] font-extrabold text-ink tracking-[-0.7px] mt-0.5 leading-tight">
-            {t('consumer.home.subtitle')}
-          </h1>
-        </div>
-
-        {/* ── Scrollable cards (bottom padding clears the fixed pay bar + nav) ── */}
+        {/* ── Scrollable cards (bottom padding clears the floating pay bar) ── */}
         <div
           className="flex-1 px-4 flex flex-col gap-3"
-          style={{ paddingBottom: 'calc(var(--nav-height, 56px) + 92px)' }}
+          style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 124px)' }}
         >
 
           {/* Location permission banners */}
           {permissionState === 'idle' && (
             <GlassCard className="p-5 flex flex-col gap-3">
-              <p className="text-sm font-bold text-ink">{t('consumer.home.locationPrompt.title')}</p>
-              <p className="text-sm text-ink-muted">{t('consumer.home.locationPrompt.body')}</p>
+              <p className="text-[16px] font-bold text-ink">{t('consumer.home.locationPrompt.title')}</p>
+              <p className="text-[14px] text-ink-muted">{t('consumer.home.locationPrompt.body')}</p>
               <button onClick={requestPermission} className="btn-primary">
                 {t('consumer.home.locationPrompt.button')}
               </button>
@@ -418,8 +405,8 @@ export default function ConsumerOrder() {
 
           {permissionState === 'denied' && (
             <div className="bg-warning-50 border border-warning-200 rounded-glass p-5 flex flex-col gap-2">
-              <p className="text-sm font-bold text-warning-800">{t('consumer.home.locationDenied.title')}</p>
-              <p className="text-sm text-warning-700">{t('consumer.home.locationDenied.body')}</p>
+              <p className="text-[15px] font-bold text-warning-800">{t('consumer.home.locationDenied.title')}</p>
+              <p className="text-[14px] text-warning-700">{t('consumer.home.locationDenied.body')}</p>
             </div>
           )}
 
@@ -428,57 +415,64 @@ export default function ConsumerOrder() {
           <MotionButton
             type="button"
             onClick={() => setSheetOpen(true)}
-            className="flex items-center gap-3 w-full text-start rounded-glass bg-glass border border-glass-border backdrop-blur-xl shadow-glass p-3.5"
+            className="flex items-center gap-3 w-full text-start rounded-glass bg-surface-elevated border border-edge shadow-glass px-4 py-3.5"
           >
-            <StepIcon icon={MapPin} complete={hasConfirmedAddress} />
-            <div className="flex-1 px-1 flex flex-col justify-center min-w-0">
-              <p className="text-[10px] font-bold text-primary-700 uppercase tracking-[0.4px]">
-                {t('consumer.home.pickupLocation')}
-              </p>
+            <StepBadge icon={MapPin} complete={hasConfirmedAddress} />
+            <div className="flex-1 flex flex-col justify-center min-w-0">
+              <p className="text-[13px] text-ink-muted">{t('consumer.home.pickupLocation')}</p>
               {displayAddress ? (
                 <>
-                  <p className="text-[14px] font-bold text-ink mt-0.5 truncate">{displayAddress}</p>
+                  <p className="text-[16px] font-semibold text-ink mt-0.5 truncate">{displayAddress}</p>
                   {!hasConfirmedAddress
-                    ? <p className="text-[11px] font-semibold text-warning-600 mt-0.5">{t('consumer.home.addHouseNumber')}</p>
+                    ? <p className="text-[13px] font-semibold text-warning-700 mt-0.5">{t('consumer.home.addHouseNumber')}</p>
                     : geoError
-                      ? <p className="text-[11px] text-warning-600 mt-0.5">{t('consumer.home.locationError')}</p>
-                      : <p className="text-[11px] text-ink-muted mt-0.5">{t('consumer.home.tapToAdjust')}</p>
+                      ? <p className="text-[13px] text-warning-700 mt-0.5">{t('consumer.home.locationError')}</p>
+                      : null
                   }
                 </>
               ) : (
-                <p className="text-[14px] font-bold text-ink-muted mt-0.5">{t('consumer.home.tapToSetLocation')}</p>
+                <p className="text-[16px] font-semibold text-ink-muted mt-0.5">{t('consumer.home.tapToSetLocation')}</p>
               )}
             </div>
-            <ChevronRight className="h-5 w-5 text-ink-subtle shrink-0 rtl:rotate-180" />
+            <ArrowLeft className="h-5 w-5 text-ink-subtle shrink-0 ltr:rotate-180" />
           </MotionButton>
           </Editable>
 
           {/* Pilot service-area notice — shown when the chosen pin is outside Holon */}
           {outOfServiceArea && (
             <div className="bg-warning-50 border border-warning-200 rounded-glass p-4">
-              <p className="text-sm text-warning-800">{t('consumer.home.outOfServiceArea')}</p>
+              <p className="text-[14px] text-warning-800">{t('consumer.home.outOfServiceArea')}</p>
             </div>
           )}
 
           {/* ── Vehicle card ── */}
           <Editable id="consumer.home.vehiclePicker">
-          <GlassCard className="p-4">
+          <GlassCard className="px-4 pt-3.5 pb-4">
             <div className="flex items-center gap-3 mb-3">
-              <StepIcon icon={Car} complete={licenseData.isValid} />
-              <p className="text-[10px] font-bold text-primary-700 uppercase tracking-[0.4px] flex-1">
+              <StepBadge icon={Car} complete={licenseData.isValid} />
+              <p className="text-[16px] font-semibold text-ink flex-1">
                 {t('consumer.home.vehicle')}
               </p>
+              {vehiclesLoaded && !showPicker && (
+                <button
+                  type="button"
+                  onClick={() => setPickerSheetOpen(true)}
+                  className="text-[14px] font-semibold text-primary-700 px-1 min-h-[36px]"
+                >
+                  {t('consumer.home.changeVehicle')}
+                </button>
+              )}
             </div>
 
             {!vehiclesLoaded ? (
-              <div className="h-[44px] rounded-xl bg-neutral-100/60 animate-pulse" />
+              <div className="h-[44px] rounded-xl bg-surface animate-pulse" />
             ) : showPicker ? (
               <div className="flex flex-col gap-3">
                 {savedVehicles.length > 0 && (
                   <button
                     type="button"
                     onClick={() => setPickerSheetOpen(true)}
-                    className="text-[12px] font-semibold text-primary-700 hover:underline self-start"
+                    className="text-[14px] font-semibold text-primary-700 self-start"
                   >
                     {t('consumer.home.pickVehicle.chooseSaved')}
                   </button>
@@ -488,29 +482,28 @@ export default function ConsumerOrder() {
                 />
               </div>
             ) : (
-              <ConfirmedVehicleDisplay
-                licenseData={licenseData}
-                onChangeVehicle={() => setPickerSheetOpen(true)}
-                t={t}
-              />
+              <ConfirmedVehicleDisplay licenseData={licenseData} t={t} />
             )}
           </GlassCard>
           </Editable>
 
           {/* ── Photos card ── */}
           <Editable id="consumer.home.carPhotoSection">
-          <GlassCard className="p-4">
+          <GlassCard className="px-4 pt-3.5 pb-4">
             <div className="flex items-center gap-3 mb-3">
-              <StepIcon icon={Camera} complete={allPhotosUploaded} />
+              <StepBadge icon={Camera} complete={allPhotosUploaded} />
               <div className="flex-1 min-w-0">
-                <p className="text-[10px] font-bold text-primary-700 uppercase tracking-[0.4px]">
-                  {t('consumer.home.carPhotos.title')}
-                </p>
-                <p className="text-[11px] text-ink-muted mt-0.5">
-                  {t('consumer.home.carPhotos.subtitle')}
-                </p>
+                <p className="text-[16px] font-semibold text-ink">{t('consumer.home.carPhotos.title')}</p>
+                <p className="text-[13px] text-ink-muted mt-0.5">{t('consumer.home.carPhotos.subtitle')}</p>
               </div>
-              <p className="text-[12px] font-bold text-primary-700 shrink-0">{uploadedCount}/4</p>
+              <span
+                dir="ltr"
+                className={`h-[26px] px-2.5 rounded-full text-[13px] font-bold inline-flex items-center shrink-0 ${
+                  allPhotosUploaded ? 'bg-primary-50 text-primary-800' : 'bg-black/[0.05] text-ink-muted'
+                }`}
+              >
+                {uploadedCount}/4
+              </span>
             </div>
             <CarPhotoUpload
               orderId={orderId}
@@ -519,79 +512,81 @@ export default function ConsumerOrder() {
               onChange={(newPhotos) => setPhotos(newPhotos)}
             />
             {!allPhotosUploaded && (
-              <p className="text-[12px] text-ink-muted mt-2">{t('consumer.home.submit.needsPhotos')}</p>
+              <p className="text-[13px] text-ink-muted mt-2.5">{t('consumer.home.submit.needsPhotos')}</p>
             )}
           </GlassCard>
           </Editable>
 
           {/* ── Underground parking toggle ── */}
-          <GlassCard className="p-4">
+          <GlassCard className="px-4 py-3.5">
             <button
               type="button"
               onClick={() => setIsUnderground(v => !v)}
               aria-pressed={isUnderground}
-              className="flex items-center gap-2.5 w-full text-start"
+              className="flex items-center gap-3 w-full text-start"
             >
-              <div className={`w-[34px] h-[34px] rounded-[11px] flex items-center justify-center shrink-0 ${
-                isUnderground ? 'bg-primary-500 text-white' : 'bg-black/[0.06] text-ink-muted'
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
+                isUnderground ? 'bg-primary-500 text-onbrand' : 'bg-black/[0.05] text-ink-muted'
               }`}>
-                <ParkingSquare className="h-[18px] w-[18px]" />
+                <ParkingSquare className="h-5 w-5" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[13px] font-bold text-ink leading-tight">{t('consumer.home.underground.label')}</p>
-                <p className="text-[11px] text-ink-muted mt-0.5 leading-snug">{t('consumer.home.underground.hint')}</p>
+                <p className="text-[15px] font-semibold text-ink leading-tight">{t('consumer.home.underground.label')}</p>
+                <p className="text-[13px] text-ink-muted mt-0.5 leading-snug">{t('consumer.home.underground.hint')}</p>
               </div>
               {/* Switch — flex justify keeps the knob on the correct inline edge in RTL */}
-              <span className={`flex items-center w-11 h-6 rounded-full border p-0.5 transition-colors shrink-0 ${
-                isUnderground ? 'justify-end bg-primary-500/20 border-primary-500/45' : 'justify-start bg-black/[0.06] border-glass-border'
+              <span className={`flex items-center w-12 h-7 rounded-full p-[3px] transition-colors shrink-0 ${
+                isUnderground ? 'justify-end bg-primary-500' : 'justify-start bg-[#D5DDD8]'
               }`}>
-                <span className={`w-5 h-5 rounded-full shadow-sm ${isUnderground ? 'bg-primary-500' : 'bg-neutral-400'}`} />
+                <span className="w-[22px] h-[22px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)]" />
               </span>
             </button>
           </GlassCard>
 
           {/* ── Access notes — required when underground ── */}
-          <GlassCard className="p-4">
-            <label className="label">
+          <GlassCard className="px-4 pt-3.5 pb-4">
+            <label className="label" htmlFor="order-access-notes">
               {t('consumer.home.fields.accessNotes')}{' '}
-              <span className={`font-normal ${isUnderground ? 'text-danger-500' : 'text-ink-muted'}`}>
+              <span className={`font-normal ${isUnderground ? 'text-danger-600' : 'text-ink-subtle'}`}>
                 {isUnderground ? t('consumer.home.requiredField') : t('consumer.home.optional')}
               </span>
             </label>
             <textarea
-              className="input min-h-[76px] resize-none mt-1"
+              id="order-access-notes"
+              className="input min-h-[84px] resize-none bg-surface border-transparent"
               maxLength={300}
               placeholder={t('consumer.home.fields.accessNotesPlaceholder')}
               value={accessNotes}
               onChange={e => setAccessNotes(e.target.value)}
             />
             {undergroundNotesMissing && (
-              <p className="text-[12px] text-ink-muted mt-1.5">{t('consumer.home.underground.notesRequired')}</p>
+              <p className="text-[13px] text-ink-muted mt-2">{t('consumer.home.underground.notesRequired')}</p>
             )}
           </GlassCard>
 
           {/* Error */}
           {error && (
-            <p className="text-danger-500 text-sm bg-danger-50 border border-danger-200 rounded-glass p-3">{error}</p>
+            <p role="alert" className="text-danger-600 text-[14px] bg-danger-50 border border-danger-400/30 rounded-glass p-3.5">{error}</p>
           )}
         </div>
       </div>
 
-      {/* ── Sticky pay bar — pinned above the bottom nav, always reachable ── */}
+      {/* ── Floating pay bar — always reachable at the bottom of the flow ── */}
       <div
-        className="fixed inset-x-0 z-30 bg-glass backdrop-blur-xl border-t border-glass-border shadow-[0_-6px_22px_rgba(15,40,30,0.10)]"
-        style={{ bottom: 'var(--nav-height, 56px)' }}
+        className="fixed inset-x-3 z-30 rounded-[26px] bg-surface-elevated border border-edge shadow-float"
+        style={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
       >
-        <div className="px-4 py-2.5 flex items-center gap-3">
+        <div className="ps-4 pe-3 py-3 flex items-center gap-3">
           <div className="flex-1 min-w-0">
-            <div className="flex items-baseline gap-1.5 whitespace-nowrap">
-              <span className="text-[26px] font-extrabold text-ink tracking-[-0.6px] leading-none">₪{consumerTotal}</span>
+            <div className="flex items-baseline gap-2 whitespace-nowrap">
+              <span dir="ltr" className="text-[28px] font-extrabold text-ink tracking-[-0.6px] leading-none tabular-nums">₪{consumerTotal}</span>
               {firstWashEligible && (
-                <span className="text-[14px] font-semibold text-ink-muted line-through">₪{fullTotal}</span>
+                <span dir="ltr" className="text-[15px] font-medium text-ink-subtle line-through tabular-nums">₪{fullTotal}</span>
               )}
             </div>
             {firstWashEligible && (
-              <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-primary-100 text-primary-700 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-1 mt-1.5 h-[22px] px-2 rounded-full bg-primary-50 text-primary-800 text-[12px] font-bold whitespace-nowrap">
+                <Gift className="h-3 w-3" strokeWidth={2.4} />
                 {t('consumer.home.price.firstWashBadge', { percent: FIRST_WASH_DISCOUNT_PERCENT })}
               </span>
             )}
@@ -600,11 +595,11 @@ export default function ConsumerOrder() {
             <MotionButton
               onClick={handleBook}
               disabled={submitting || !canSubmit}
-              className="h-[52px] px-5 shrink-0 whitespace-nowrap rounded-2xl border-none bg-gradient-to-b from-primary-500 to-primary-600 text-white font-bold text-[15px] flex items-center gap-1.5 disabled:opacity-50 shadow-[0_4px_14px_rgba(38,181,95,0.4)]"
+              className="h-14 px-5 shrink-0 whitespace-nowrap rounded-full border-none bg-primary-500 text-onbrand font-bold text-[16px] flex items-center gap-2 disabled:opacity-45"
             >
               {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
               {submitting ? t('consumer.home.booking') : t('consumer.home.bookNow')}
-              {!submitting && <ChevronRight className="h-[18px] w-[18px] rtl:rotate-180" strokeWidth={2.5} />}
+              {!submitting && <ArrowLeft className="h-[18px] w-[18px] ltr:rotate-180" strokeWidth={2.4} />}
             </MotionButton>
           </Editable>
         </div>

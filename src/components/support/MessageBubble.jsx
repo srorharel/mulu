@@ -40,7 +40,7 @@ export default function MessageBubble({ message, isOwn, showSeen, seenAt, report
         <div className="flex items-center gap-1.5 px-1 mb-0.5">
           <span className="text-xs font-medium text-ink-muted">{senderName}</span>
           {isAgent && (
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 dark:text-indigo-300 px-1.5 py-0.5 rounded-full">
+            <span className="text-[13px] font-semibold text-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 dark:text-indigo-300 px-1.5 py-0.5 rounded-full">
               {t('support.agentBadge')}
             </span>
           )}
@@ -51,8 +51,8 @@ export default function MessageBubble({ message, isOwn, showSeen, seenAt, report
         <div
           className={`max-w-[75%] rounded-2xl px-3.5 py-2.5 ${
             isOwn
-              ? 'bg-accent text-white rounded-br-sm'
-              : 'bg-glass border border-glass-border backdrop-blur-sm text-ink rounded-bl-sm'
+              ? 'bg-primary-500 text-onbrand rounded-br-sm'
+              : 'bg-glass border border-glass-border text-ink rounded-bl-sm'
           }`}
         >
           {message.body && (
@@ -66,9 +66,9 @@ export default function MessageBubble({ message, isOwn, showSeen, seenAt, report
       </div>
 
       <div className={`flex items-center gap-1.5 px-1 mt-0.5 ${isOwn ? 'flex-row-reverse' : ''}`}>
-        <span className="text-[11px] text-ink-muted/50">{formatTime(message.created_at)}</span>
+        <span className="text-[12px] text-ink-subtle">{formatTime(message.created_at)}</span>
         {isOwn && showSeen && seenAt && (
-          <span className="text-[11px] text-ink-muted/60">
+          <span className="text-[12px] text-ink-subtle">
             {t('support.seen')} · {formatTime(seenAt)}
           </span>
         )}

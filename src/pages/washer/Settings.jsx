@@ -25,7 +25,7 @@ const SPRING = { type: 'spring', stiffness: 300, damping: 30 }
 // navigation rows (neutral) and destructive rows (danger) visually distinct.
 function IconTile({ children, tone = 'accent' }) {
   const tones = {
-    accent:  'bg-accent-muted text-accent',
+    accent:  'bg-accent-muted text-primary-800 dark:text-accent',
     neutral: 'bg-surface-elevated text-ink-muted border border-edge',
     danger:  'bg-danger-50 text-danger-500 dark:bg-danger-500/10',
   }
@@ -39,7 +39,7 @@ function IconTile({ children, tone = 'accent' }) {
 // Section heading that sits on the page background, above a grouped card.
 function GroupLabel({ children }) {
   return (
-    <p className="px-1.5 text-[11px] font-bold uppercase tracking-[0.6px] text-ink-muted">
+    <p className="px-1.5 text-[13px] font-bold text-ink-muted">
       {children}
     </p>
   )
@@ -103,7 +103,7 @@ function GridPill({ groupId, options, value, onChange }) {
                 transition={SPRING}
               />
             )}
-            <span className={`relative z-10 ${value === opt.value ? 'text-accent' : 'text-ink-muted'}`}>
+            <span className={`relative z-10 ${value === opt.value ? 'text-primary-700 dark:text-accent' : 'text-ink-muted'}`}>
               {opt.label}
             </span>
           </motion.button>
@@ -197,7 +197,7 @@ export default function Settings() {
     ? { hidden: { opacity: 1, y: 0 }, show: { opacity: 1, y: 0 } }
     : { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 300, damping: 28 } } }
 
-  const cardCls = 'bg-glass border border-glass-border backdrop-blur-xl rounded-2xl shadow-glass dark:shadow-glass-dark'
+  const cardCls = 'bg-glass border border-glass-border rounded-glass shadow-glass dark:shadow-glass-dark'
 
   return (
     <PageShell>
@@ -216,11 +216,7 @@ export default function Settings() {
         {/* ── Identity header ────────────────────────────────────────────── */}
         <motion.section variants={item} className={`${cardCls} p-4 flex items-center gap-4`}>
           <div
-            className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0"
-            style={{
-              background: 'radial-gradient(circle at 35% 30%, #B9E5CB, #26B55F)',
-              border: '2px solid rgba(255,255,255,0.15)',
-            }}
+            className="w-14 h-14 rounded-full flex items-center justify-center bg-primary-100 text-primary-800 font-bold text-lg shrink-0"
             aria-hidden="true"
           >
             {initials}

@@ -55,7 +55,7 @@ function WasherSupport() {
             whileTap={{ scale: 0.95 }}
             onClick={handleNew}
             disabled={creating}
-            className="flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent/80 transition-colors disabled:opacity-50"
+            className="flex items-center gap-1.5 text-sm font-medium text-primary-700 dark:text-accent hover:opacity-80 transition-colors disabled:opacity-50"
           >
             <Plus className="h-4 w-4" />
             {t('support.newConversation')}

@@ -41,7 +41,7 @@ export default function PaymentMethods() {
           <button
             onClick={() => navigate(-1)}
             aria-label={t('common.back')}
-            className="w-10 h-10 rounded-[14px] bg-glass backdrop-blur-xl border border-glass-border flex items-center justify-center text-ink shadow-sm"
+            className="w-11 h-11 rounded-full bg-surface-elevated border border-glass-border flex items-center justify-center text-ink shadow-sm"
           >
             <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
           </button>
@@ -53,7 +53,7 @@ export default function PaymentMethods() {
         <div className="flex-1 px-4 pb-8 pt-2 flex flex-col gap-3">
           {loading ? (
             <div className="flex-1 flex items-center justify-center">
-              <Loader2 className="h-7 w-7 animate-spin text-primary-500" />
+              <Loader2 className="h-7 w-7 animate-spin text-primary-700" />
             </div>
           ) : cards.length === 0 ? (
             <div className="flex-1 flex items-center justify-center px-6">
@@ -67,7 +67,7 @@ export default function PaymentMethods() {
             cards.map((c) => (
               <GlassCard key={c.id} className="p-4 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">
-                  <CreditCard className="h-[18px] w-[18px] text-primary-600" strokeWidth={2.2} />
+                  <CreditCard className="h-[18px] w-[18px] text-primary-700" strokeWidth={2.2} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-[15px] font-bold text-ink tabular-nums">{cardLabel(c)}</p>
@@ -76,7 +76,7 @@ export default function PaymentMethods() {
                   ) : (
                     <button
                       onClick={() => handleDefault(c.id)}
-                      className="text-[11px] font-semibold text-primary-600 hover:underline"
+                      className="text-[11px] font-semibold text-primary-700 hover:underline"
                     >
                       {t('consumer.payment.makeDefault')}
                     </button>

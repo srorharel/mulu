@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* Font: Rubik Variable is bundled via @fontsource-variable/rubik (imported in
+   main.jsx) — no runtime Google Fonts request, so it works offline. */
 
 /* ── Semantic design tokens ─────────────────────────────────────────────────
    Light defaults: used by consumer routes and all public pages.
@@ -6,46 +7,47 @@
    Tailwind resolves bg-surface, text-ink, border-edge, etc. against these.
    ───────────────────────────────────────────────────────────────────────── */
 :root {
-  --color-surface:          #fafafa;
-  --color-surface-elevated: #ffffff;
-  --color-surface-glass:    rgba(255, 255, 255, 0.92);
-  --color-ink:              #171717;
-  --color-ink-muted:        #737373;
-  --color-ink-subtle:       #9ca3af;
-  --color-edge:             #f5f5f5;
-  --color-accent:           #7DD9A2;
-  --color-accent-muted:     rgba(125, 217, 162, 0.12);
-  /* Phase C — glass surface & border. Near-opaque: Android WebView renders
-     backdrop-blur unreliably, so glass must stay legible without the blur. */
-  --color-glass-surface:    rgba(255, 255, 255, 0.92);
-  --color-glass-border:     rgba(0, 0, 0, 0.06);
-  /* ── Skeleton placeholder (1.64–1.71:1 on light card/surface) ── */
-  --color-surface-skeleton: #bcc7d2;
+  /* MULU Fresh (DESIGN.md §3): flat cool canvas, solid white cards, green-tinted ink. */
+  --color-surface:          #F2F5F3;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-glass:    #FFFFFF;
+  --color-ink:              #0F1A14;
+  --color-ink-muted:        #4D5C54;   /* 7:1 on white */
+  --color-ink-subtle:       #6B7A71;   /* 4.5:1 on white: hints, captions */
+  --color-edge:             #E3E9E5;
+  --color-accent:           #2FC46C;
+  --color-accent-muted:     rgba(47, 196, 108, 0.12);
+  /* Card surface & border. Solid (no blur): Android WebView renders
+     backdrop-blur unreliably, and the redesign dropped translucency anyway. */
+  --color-glass-surface:    #FFFFFF;
+  --color-glass-border:     #E3E9E5;
+  /* ── Skeleton placeholder (~1.7:1 on white card) ── */
+  --color-surface-skeleton: #BFCAC4;
   /* ── Layout heights ─────────────────────────────────────────────────────────
      --nav-height = total vertical space occupied from screen bottom by nav chrome
      (content area + safe-area-inset-bottom). Compose against this — don't add
-     safe-area separately. Always include fallback: var(--nav-height, 56px).
+     safe-area separately. Always include fallback: var(--nav-height, 84px).
+     Consumer tab bar floats: 68px pill + 16px gap below it.
      ──────────────────────────────────────────────────────────────────────── */
-  --nav-height:              calc(56px + env(safe-area-inset-bottom, 0px));
+  --nav-height:              calc(84px + env(safe-area-inset-bottom, 0px));
   --drawer-collapsed-height: 120px;
   --stack-gap:               12px;
 }
 
 .dark {
-  --color-surface:          #0f1117;
-  --color-surface-elevated: #1a1d27;
-  --color-surface-glass:    rgba(26, 29, 39, 0.94);
-  --color-ink:              #f5f5f5;
-  --color-ink-muted:        #a3a3a3;
-  --color-ink-subtle:       #555e73;
-  --color-edge:             #2a2d3a;
-  --color-accent:           #7DD9A2;
-  --color-accent-muted:     rgba(125, 217, 162, 0.18);
-  /* Phase C — glass surface & border (dark) */
-  --color-glass-surface:    rgba(26, 29, 39, 0.94);   /* near-opaque: Android backdrop-blur unreliable */
+  --color-surface:          #0B1410;
+  --color-surface-elevated: #16211B;
+  --color-surface-glass:    #16211B;
+  --color-ink:              #EEF3F0;
+  --color-ink-muted:        #A7B4AC;
+  --color-ink-subtle:       #7D8C84;
+  --color-edge:             #26332C;
+  --color-accent:           #2FC46C;
+  --color-accent-muted:     rgba(47, 196, 108, 0.16);
+  --color-glass-surface:    #16211B;
   --color-glass-border:     rgba(255, 255, 255, 0.08);
-  /* ── Skeleton placeholder (1.48:1 on dark card, blue-shifted from border) ── */
-  --color-surface-skeleton: #2e3657;
+  /* ── Skeleton placeholder (dark) ── */
+  --color-surface-skeleton: #2E3B34;
 }
 
 /* Washer routes have no consumer BottomNav, but still need safe-area clearance
@@ -53,18 +55,24 @@
    compose against --nav-height, so this gives them the correct bottom offset. */
 [data-layout="washer"] {
   --nav-height: env(safe-area-inset-bottom, 0px);
+  /* Non-map washer pages (Earnings, Settings…) show a floating "back to jobs"
+     pill: 56px + 16px gap + 12px breathing room above it. */
+  --page-bottom-pad: calc(84px + env(safe-area-inset-bottom, 0px));
 }
 
 /* Washer light mode — dimmed to reduce outdoor glare (DESIGN.md §3/§14).
    Scoped to washer light shells only: the :not(.dark) guard excludes every
    .dark washer shell, and consumer/public routes never carry data-layout="washer",
    so the global :root light values (shared by consumer GlassCard) stay untouched.
-   Cool-neutral, no warm tint; elevated stays lighter than surface to keep the
+   Green-grey, no warm tint; elevated stays lighter than surface to keep the
    elevation hierarchy, and edge stays darker than both so dividers remain visible. */
 [data-layout="washer"]:not(.dark) {
-  --color-surface:          #e8eaee;   /* was #fafafa — page background */
-  --color-surface-elevated: #f3f4f7;   /* was #ffffff — cards, nav bar */
-  --color-edge:             #dfe2e8;    /* keep dividers visible on the dimmer bg */
+  --color-surface:          #E2E7E4;   /* dimmer than consumer #F2F5F3 — page background */
+  --color-surface-elevated: #F4F6F5;   /* cards, drawer */
+  --color-edge:             #D5DDD8;   /* keep dividers visible on the dimmer bg */
+  /* Drawer/sheet glass sits a step below the cards so job cards read as raised. */
+  --color-glass-surface:    #EAEFEC;
+  --color-glass-border:     #D5DDD8;
 }
 
 @tailwind base;
@@ -83,22 +91,13 @@
   .safe-bottom {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
-  /* Gradient mesh — consumer light screens.
-     Positions and opacities match MeshBG in brand.jsx. */
+  /* Page background. Historically a green radial "mesh"; MULU Fresh is a flat
+     canvas (DESIGN.md §14). Class names kept so every page picks it up. */
   .bg-mesh {
     background-color: var(--color-surface);
-    background-image:
-      radial-gradient(at 18%  6%,  rgba(125, 217, 162, 0.42), transparent 42%),
-      radial-gradient(at 88%  0%,  rgba(125, 217, 162, 0.22), transparent 38%),
-      radial-gradient(at 100% 78%, rgba(245, 158,  11, 0.16), transparent 45%),
-      radial-gradient(at 0%   100%,rgba(125, 217, 162, 0.30), transparent 45%);
   }
-  /* Gradient mesh — washer dark screens (matches MeshDark in brand.jsx). */
   .bg-mesh-dark {
     background-color: var(--color-surface);
-    background-image:
-      radial-gradient(at 20%  0%,   rgba(125, 217, 162, 0.14), transparent 50%),
-      radial-gradient(at 100% 100%, rgba(47,  209, 127, 0.10), transparent 45%);
   }
 }
 
@@ -107,39 +106,48 @@
     height: 100%;
   }
   body {
-    @apply bg-neutral-50 text-neutral-900 font-sans;
+    @apply font-sans;
+    background-color: var(--color-surface);
+    color: var(--color-ink);
     -webkit-tap-highlight-color: transparent;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-sm transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
-    min-height: 44px;
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold text-[15px] transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed;
+    min-height: 48px;
   }
+  /* Brand-green fill ALWAYS carries ink text (7.8:1) — white on green fails. */
   .btn-primary {
-    @apply btn bg-primary-500 text-white active:bg-primary-700 hover:bg-primary-600;
+    @apply btn bg-primary-500 text-onbrand font-bold hover:bg-primary-600 active:bg-primary-600;
+  }
+  .btn-ink {
+    @apply btn bg-[#0F1A14] text-white font-bold active:bg-[#24322A] dark:bg-primary-500 dark:text-onbrand;
+  }
+  .btn-soft {
+    @apply btn bg-primary-50 text-primary-800 font-bold active:bg-primary-100 dark:bg-accent-muted dark:text-accent;
   }
   .btn-outline {
-    @apply btn border border-primary-500 text-primary-600 active:bg-primary-50 hover:bg-primary-50 dark:text-primary-400 dark:active:bg-accent-muted dark:hover:bg-accent-muted;
+    @apply btn border border-edge bg-surface-elevated text-ink active:bg-surface hover:bg-surface;
   }
   .btn-danger {
     @apply btn bg-danger-500 text-white active:bg-danger-600;
   }
   .btn-ghost {
-    @apply btn text-neutral-600 hover:bg-neutral-100 dark:text-ink-muted dark:hover:bg-surface-elevated;
+    @apply btn text-ink-muted hover:bg-black/[0.04] dark:hover:bg-white/[0.06];
   }
   .card {
-    @apply bg-white rounded-2xl shadow-sm border border-neutral-100 p-4 dark:bg-surface-elevated dark:border-edge dark:text-ink;
+    @apply bg-surface-elevated rounded-glass border border-edge p-4 text-ink;
   }
   .input {
-    @apply w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-primary-500 focus:ring-2 focus:ring-primary-100 dark:bg-surface-elevated dark:border-edge dark:text-ink dark:placeholder:text-ink-muted dark:focus:ring-accent-muted;
-    min-height: 44px;
+    @apply w-full rounded-2xl border border-edge bg-surface-elevated px-4 py-3 text-[15px] text-ink outline-none transition placeholder:text-ink-subtle focus:border-primary-600 focus:ring-4 focus:ring-primary-500/15;
+    min-height: 48px;
   }
   .label {
-    @apply block text-sm font-medium text-neutral-700 mb-1 dark:text-ink-muted;
+    @apply block text-sm font-semibold text-ink mb-1.5;
   }
   .field-error {
-    @apply text-danger-500 text-xs mt-1;
+    @apply text-danger-600 text-xs mt-1;
   }
 }

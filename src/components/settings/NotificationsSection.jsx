@@ -141,7 +141,7 @@ function NotificationsSectionInner() {
   // Web / PWA — no native push support in v1
   if (osState === 'web') {
     return (
-      <section className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-5 flex flex-col gap-3">
+      <section className="bg-glass border border-glass-border rounded-glass p-5 flex flex-col gap-3">
         <p className="text-sm font-semibold text-ink">{t('notifications.title')}</p>
         <p className="text-sm text-ink-muted">{t('notifications.webOnly')}</p>
       </section>
@@ -151,7 +151,7 @@ function NotificationsSectionInner() {
   const isGranted = osState === 'granted'
 
   return (
-    <section className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-5 flex flex-col gap-3">
+    <section className="bg-glass border border-glass-border rounded-glass p-5 flex flex-col gap-3">
       <p className="text-sm font-semibold text-ink">{t('notifications.title')}</p>
 
       {/* ── OS denied — warning panel ────────────────────────────────── */}
@@ -210,7 +210,7 @@ function NotificationsSectionInner() {
           {/* Sound picker */}
           {prefs.enabled && (
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold text-ink-muted uppercase tracking-[0.4px]">
+              <p className="text-[13px] font-semibold text-ink-muted ">
                 {t('notifications.soundLabel')}
               </p>
 

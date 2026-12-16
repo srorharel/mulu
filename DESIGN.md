@@ -1,6 +1,8 @@
 # DESIGN.md
 
-Single source of truth for all visual and UX decisions in MULU. Every UI change must conform to this document. If a design request conflicts with a rule here, surface the conflict rather than silently complying — see §14.
+Single source of truth for all visual and UX decisions in MULU. Every UI change must conform to this document. If a design request conflicts with a rule here, surface the conflict rather than silently complying — see §17.
+
+> **MULU Fresh (Dec 2026).** The app was restyled from "glass over a green mesh" to a flat, high-contrast system: **Rubik** type (Hebrew + Latin), a **green / ink / white** palette (brand-green fills always carry **ink** text), a flat `#F2F5F3` canvas with solid white cards, a **floating ink tab bar**, and pill buttons. Approved by the owner from a design-canvas preview before implementation. The sections below reflect it.
 
 ---
 
@@ -28,9 +30,9 @@ As of ADR-044, `profile.display_preference` drives theme for both roles and the 
 
 > **Note:** Consumer dark-mode `dark:` variant coverage is in progress. See "Consumer dark-mode completion" in DECISIONS.md open follow-ups.
 
-### Consumer screen pattern (glass over mesh)
+### Consumer screen pattern (flat canvas, one bold card)
 
-Consumer screens sit on `.bg-mesh` (green radial gradient overlay over `#fafafa`). Content is organized into discrete `GlassCard` panels — one card per logical group. Page headers show the `WashMark` wordmark on the left and a user avatar on the right. The primary CTA is always the last card in the scroll area.
+Consumer screens sit on `.bg-mesh`, which is now a **flat** `var(--color-surface)` canvas (`#F2F5F3`; the class name is kept so every page picks it up). Content is organized into solid white cards (`GlassCard`), one card per logical group. **Each screen gets at most one bold card**: the brand-green hero (Home booking CTA) or a dark ink card (live wash, History year summary). Home's header is avatar + greeting at the start and the `WashMark` logo tile at the end. The booking flow (`/book`) is a **focused flow**: back button + title, no tab bar, and a floating pay bar.
 
 ### Washer screen pattern (map + floating chrome)
 
@@ -75,22 +77,24 @@ Every component that conditionally applies theme styles must resolve through a s
 
 ### Primary palette (green)
 
-Defined in `tailwind.config.js`. All shades exist — this is what each is for:
+Defined in `tailwind.config.js`. `primary-500` is the logo green.
 
 | Token | Hex | Allowed uses |
 |-------|-----|-------------|
-| `primary-50` | `#F3FCF7` | Selected item backgrounds, subtle tinted areas, live-order row bg |
-| `primary-100` | `#E5F6EC` | Icon container backgrounds (consumer side), active nav pill bg |
-| `primary-200` | `#D4EDDE` | Decorative borders on active/selected cards |
-| `primary-300` | `#B9E5CB` | NOT for text (fails contrast); decorative dividers, WashMark sphere gradient start |
-| `primary-400` | `#9CDEB6` | Status band accents; washer avatar gradient start |
-| `primary-500` | `#7DD9A2` | Primary CTAs, accent color (`--color-accent`), active tab indicator, map polyline, stage-progress dots |
-| `primary-600` | `#47D17F` | Hover state on primary-500; price text; active CTA gradient end |
-| `primary-700` | `#26B55F` | Active/pressed state; text on `primary-50` for AA contrast; status badge bg; CTA gradient end |
-| `primary-800` | `#1C8747` | WashMark wordmark text (`text-primary-800`); brand anchor for dark-on-light text |
-| `primary-900` | `#135C30` | Reserved — not currently used |
+| `primary-50` | `#ECFAF1` | Icon tiles, soft buttons (`.btn-soft`), chip backgrounds, live-row tint |
+| `primary-100` | `#D3F3DF` | Avatar circles, live status chip background |
+| `primary-200` | `#A8E7C0` | Decorative borders only |
+| `primary-300` | `#7DDBA1` | Decorative only, NOT for text |
+| `primary-400` | `#4ED487` | Icons on dark ink surfaces |
+| `primary-500` | `#2FC46C` | **Brand fill**: primary buttons, hero card, step dots, progress, map route (dark tiles). **Always with ink text (`text-onbrand`, 7.8:1).** Also green accents on ink surfaces (tab bar active state) |
+| `primary-600` | `#1DA85A` | Hover/pressed fill for 500; map route on light tiles |
+| `primary-700` | `#0F8544` | **Green text and icons on white** (4.7:1): links, "change" actions |
+| `primary-800` | `#0A6A36` | Text on `primary-50`/`100` tints (6:1+) |
+| `primary-900` | `#064A26` | Secondary text on the brand-green hero |
 
-**Forbidden:** `primary-500` as a card background fill (too loud). `primary-300` as text color (contrast failure).
+`onbrand` (`#0F1A14`) is a fixed ink for text/icons on a green fill; it does not flip in dark mode.
+
+**Forbidden:** white text on `primary-500`/`600` (2.3–3.1:1, fails AA). `primary-500`/`600` as a text color on white (use 700). Gradient fills on buttons or cards.
 
 ### Semantic tokens (both modes)
 
@@ -98,20 +102,20 @@ Defined as CSS variables in `src/index.css`, mapped in `tailwind.config.js`. Use
 
 | Token | Light value | Dark value | Use |
 |-------|-------------|------------|-----|
-| `bg-surface` | `#fafafa` | `#0f1117` | Page background |
-| `bg-surface-elevated` | `#ffffff` | `#1a1d27` | Cards, nav bar |
-| `bg-glass` | `rgba(255,255,255,0.60)` | `rgba(26,29,39,0.50)` | Glass-surface cards (`GlassCard`, inline glass patterns) |
-| `border-glass-border` | `rgba(255,255,255,0.55)` | `rgba(255,255,255,0.08)` | Glass card borders |
-| `text-ink` | `#171717` | `#f5f5f5` | Primary text |
-| `text-ink-muted` | `#737373` | `#a3a3a3` | Secondary/hint text |
-| `text-ink-subtle` | `#9ca3af` | `#555e73` | Placeholder text, disabled labels |
-| `border-edge` | `#f5f5f5` | `#2a2d3a` | Dividers, card borders |
-| `text-accent` / `bg-accent` | `#7DD9A2` | `#7DD9A2` | Mint accent (same in both modes) |
-| `bg-accent-muted` | `rgba(125,217,162,0.12)` | `rgba(125,217,162,0.18)` | Tinted mint backgrounds |
+| `bg-surface` | `#F2F5F3` | `#0B1410` | Page canvas |
+| `bg-surface-elevated` | `#FFFFFF` | `#16211B` | Cards, sheets, nav surfaces |
+| `bg-glass` | `#FFFFFF` (solid) | `#16211B` | `GlassCard` + inline card surfaces (no longer translucent) |
+| `border-glass-border` | `#E3E9E5` | `rgba(255,255,255,0.08)` | Card borders |
+| `text-ink` | `#0F1A14` | `#EEF3F0` | Primary text |
+| `text-ink-muted` | `#4D5C54` (7:1) | `#A7B4AC` | Secondary text |
+| `text-ink-subtle` | `#6B7A71` (4.5:1) | `#7D8C84` | Hints, captions, placeholders |
+| `border-edge` | `#E3E9E5` | `#26332C` | Dividers, card borders, tracks |
+| `text-accent` / `bg-accent` | `#2FC46C` | `#2FC46C` | Brand green (fills, dark-mode text). **Not** for text in light mode: use `text-primary-700 dark:text-accent` |
+| `bg-accent-muted` | `rgba(47,196,108,0.12)` | `rgba(47,196,108,0.16)` | Tinted green backgrounds (pair with `text-primary-800`) |
 
-**Washer light mode dimming:** When a washer opts into light mode, the non-map washer shell uses dimmed surface values — `--color-surface: #e8eaee`, `--color-surface-elevated: #f3f4f7` (with `--color-edge: #dfe2e8`) — instead of the bright `#fafafa`/`#ffffff` above, to cut outdoor glare. These are scoped via `[data-layout="washer"]:not(.dark)` in `src/index.css` and do NOT alter the global `:root` light values (consumer light is unchanged). Cool-neutral only — no warm tint. Accent, ink, glass, and status colors are untouched.
+**Washer light mode dimming:** washer light shells use dimmed green-grey surfaces (`--color-surface: #E2E7E4`, `--color-surface-elevated: #F4F6F5`, `--color-edge: #D5DDD8`, drawer glass `#EAEFEC`, one step below the cards so job cards read as raised) to cut outdoor glare. Scoped via `[data-layout="washer"]:not(.dark)` in `src/index.css`; the global `:root` values are untouched (pinned by `washerLightTheme.test.js`).
 
-**Legacy alias:** `bg-surface-glass` (maps to `--color-surface-glass`) still exists in the Tailwind config but is not used by any current component. It carries the old dark value of `rgba(26,29,39,0.72)`. Do not use it; use `bg-glass` instead.
+**Legacy alias:** `bg-surface-glass` (maps to `--color-surface-glass`) still exists in the Tailwind config but is not used by any current component. Do not use it; use `bg-glass` or `bg-surface-elevated`.
 
 ### Semantic status colors
 
@@ -141,10 +145,10 @@ All of `warning-200`, `warning-700`, `warning-800`, `danger-400` are defined in 
 
 ## 4. Typography
 
-**Font:** Inter (loaded via Google Fonts: weights 400, 500, 600, 700, **800**).  
-Stack: `['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']`
+**Font:** Rubik, **bundled** with the app as a variable font (`@fontsource-variable/rubik`, imported in `src/main.jsx`; family name `Rubik Variable`, weights 300–900; we use 400–800). The woff2 files ship in the build, split by `unicode-range`, so a Hebrew screen loads only the Hebrew + Latin subsets and the font works offline. No Google Fonts request.
+Stack: `['"Rubik Variable"', 'Rubik', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']`
 
-**Hebrew note:** Inter supports Hebrew but falls back to system serif on some Android devices. For Hebrew text, add `'Heebo'` before `ui-sans-serif` in the font stack — Heebo is designed for Hebrew and matches Inter's feel. Hebrew text also reads slightly better at 1px smaller than the English equivalent at the same hierarchy level.
+**Why Rubik:** the previous font, Inter, has **no Hebrew glyphs**, so every Hebrew string silently fell back to the device's system font (different on Android and iOS). Rubik covers Hebrew and Latin in one family, and its rounded terminals match the MULU logo. One family per screen.
 
 ### Size scale
 
@@ -152,7 +156,7 @@ Standard Tailwind classes in active use:
 
 | Class | px | Use |
 |-------|----|-----|
-| `text-xs` | 12px | Metadata, hints below inputs, timestamps, uppercase section labels, badge pills |
+| `text-xs` / `text-[12px]` | 12px | **Minimum size.** Metadata, timestamps, chips, tab-bar labels |
 | `text-sm` | 14px | Body text, button text (`.btn`), form labels (`.label`), most card content |
 | `text-base` | 16px | Drawer section headers, dialog titles |
 | `text-lg` | 18px | Sub-page headings (Shop, Support coming-soon cards) |
@@ -184,7 +188,7 @@ Do not introduce other arbitrary sizes without updating this table.
 ### Specific rules
 
 - Prices, distances, times, counts: add `tabular-nums` so they align in lists.
-- Uppercase labels (`text-[11px] font-semibold uppercase tracking-[0.4px]`): used for section sub-labels in cards (e.g. "VEHICLE", "PICKUP LOCATION", "TOTAL · VAT INCLUDED"). Max 2 per screen. Note: the new screens use `text-[11px]` (Tailwind arbitrary) rather than `text-xs` (12px) for uppercase section labels — this is deliberate; the tighter 11px feels less heavy at all-caps.
+- **No all-caps micro labels.** Hebrew has no capitals, so `uppercase` + tracking did nothing in Hebrew and shouted in English. Section labels are sentence-case `text-[13px]`–`text-[14px] font-semibold text-ink-muted` headings. Nothing below 12px.
 - `tracking-tight` (`-0.025em`): Landing hero only. Elsewhere, negative letter spacing is expressed with arbitrary values (`tracking-[-0.7px]`, etc.) on hero headings only.
 
 ---
@@ -222,15 +226,16 @@ These are the ground-truth specs. Do not redefine these inline — extend or ove
 ### Button
 
 ```css
-.btn          → rounded-xl px-4 py-3 text-sm font-semibold; min-height: 44px
-.btn-primary  → bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700
-.btn-outline  → border border-primary-500 text-primary-600 hover:bg-primary-50
-.btn-danger   → bg-danger-500 text-white active:bg-danger-600
-.btn-ghost    → text-neutral-600 hover:bg-neutral-100
-              (dark: text-ink-muted hover:bg-surface-elevated)
+.btn          → rounded-full px-5 py-3 text-[15px] font-semibold; min-height: 48px
+.btn-primary  → bg-primary-500 text-onbrand font-bold (hover/active: primary-600)
+.btn-ink      → bg #0F1A14 text-white font-bold (dark mode: green fill, ink text)
+.btn-soft     → bg-primary-50 text-primary-800 font-bold (secondary affirmative)
+.btn-outline  → border-edge bg-surface-elevated text-ink (neutral secondary)
+.btn-danger   → bg-danger-500 text-white
+.btn-ghost    → text-ink-muted, hover tint
 ```
 
-**Gradient CTA buttons** (Consumer Home "Book wash", Washer Active Job action button): use `bg-gradient-to-b from-primary-500 to-primary-700` with a colored box-shadow (`0 4–8px 14–22px rgba(38,181,95,0.4–0.45)`). Height is `h-[52–54px]` with `rounded-2xl`. These are the only gradient buttons in the app.
+**Hero CTAs** (Home booking card, booking pay bar, washer action/accept buttons): solid `bg-primary-500 text-onbrand rounded-full h-14`, no gradient, no colored glow. Inside the green hero card the CTA is an **ink** pill (`bg-onbrand text-white`) with a green arrow. Forward arrows use `ArrowLeft` + `ltr:rotate-180` (points left in Hebrew).
 
 Rules:
 - All interactive buttons use `MotionButton` for `whileTap` spring feedback at 0.97 scale. Exceptions: buttons inside Framer Motion already handling their own animation.
@@ -241,8 +246,8 @@ Rules:
 ### Input / Textarea
 
 ```css
-.input → rounded-xl border border-neutral-200 bg-white px-4 py-3 text-sm;
-         min-height: 44px; focus:border-primary-500 focus:ring-2 focus:ring-primary-100
+.input → rounded-2xl border border-edge bg-surface-elevated px-4 py-3 text-[15px];
+         min-height: 48px; focus:border-primary-600 focus:ring-4 focus:ring-primary-500/15
 ```
 
 - Label: always `.label` class (`text-sm font-medium text-neutral-700 mb-1`).
@@ -252,19 +257,19 @@ Rules:
 
 ### Card surfaces
 
-**`GlassCard` component** (`src/components/ui/GlassCard.jsx`):
+**`GlassCard` component** (`src/components/ui/GlassCard.jsx`). The name is historical; the card is solid:
 ```
-bg-glass border border-glass-border backdrop-blur-xl rounded-glass shadow-glass
+bg-glass border border-glass-border rounded-glass shadow-glass dark:shadow-none
 ```
-- `rounded-glass` = 22px (defined in `tailwind.config.js`)
-- `shadow-glass` = `0 6px 20px rgba(15,40,30,0.06), 0 2px 6px rgba(15,40,30,0.04)` (warm green tint)
+- `rounded-glass` = 24px (defined in `tailwind.config.js`); list rows and tiles use 20–22px, icon tiles 12–15px
+- `shadow-glass` = `0 1px 2px rgba(16,26,20,0.04), 0 6px 18px rgba(16,26,20,0.05)`; `shadow-float` / `shadow-float-dark` for floating chrome (tab bar, pay bar, map pills)
+- **No `backdrop-blur` on card surfaces** (Android WebView renders it unreliably). Blur is only allowed on modal scrims.
 - Accepts `as` prop for polymorphic rendering (`<GlassCard as={Link} ...>`)
 - Used on: all consumer pages, Login, SignUp, Landing, permission banners
 
-**`.card` class** — the simpler white card:
+**`.card` class**: the simpler card.
 ```
-bg-white rounded-2xl shadow-sm border border-neutral-100 p-4
-dark:bg-surface-elevated dark:border-edge dark:text-ink
+bg-surface-elevated rounded-glass border border-edge p-4 text-ink
 ```
 Used in: `Skeleton` components only. Do not use `.card` for new UI — use `GlassCard` or the inline glass pattern.
 
@@ -282,11 +287,14 @@ Use `rounded-glass` (22px) for consistency with the GlassCard component. Note: s
 
 ### New shared primitives
 
-**`WashMark`** (`src/components/ui/WashMark.jsx`)  
-The brand wordmark. Green gradient sphere (primary-300→primary-600 radial, 23×23px) + the text "wash" in Inter 800, `text-primary-800`, `tracking-[-0.6px]`. Sphere uses inline styles (radial-gradient has no Tailwind equivalent). Use as the app's top-left header identity on consumer screens.
+**`WashMark`** (`src/components/ui/WashMark.jsx`)
+The MULU logo tile (`public/logo.png`, the app icon). Used at the end of the Home header.
+
+**`BottomNav`** (`src/components/ui/BottomNav.jsx`)
+Consumer: a **floating ink pill** (`#0F1A14`, `rounded-[24px]`, `h-[68px]`, `inset-x-4`, 16px above the safe area). Active tab: `text-primary-500` with a `bg-primary-500/[0.16]` capsule behind the icon (framer `layoutId`). Washer non-map pages: a centered ink "back to jobs" pill. `--nav-height` = `84px + safe area` (total space the floating bar occupies); `PageShell` pads by `var(--page-bottom-pad, calc(var(--nav-height) + 12px))`, and washer layouts override `--page-bottom-pad`.
 
 **`IsraeliPlate`** (`src/components/ui/IsraeliPlate.jsx`)  
-Full visual license plate widget. Standard Israeli plate appearance: yellow `#FFE74A` body, `14px` blue `#1452AF` EU country strip labeled "IL", dark `#1a1a1a` plate digits in font-mono at `text-[20px] font-extrabold`. Fixed height `h-[38px]`. The `number` prop receives the formatted plate string (e.g. `"12-345-67"`). Always rendered `dir="ltr"` regardless of app locale. The 1.5px border uses a single inline style — no Tailwind equivalent for sub-2px borders.
+Full visual license plate widget. `size="sm"` (26px tall, no IL label) for list rows; default `md`. Standard Israeli plate appearance: yellow `#FFE74A` body, `14px` blue `#1452AF` EU country strip labeled "IL", dark `#1a1a1a` plate digits in font-mono at `text-[20px] font-extrabold`. Fixed height `h-[38px]`. The `number` prop receives the formatted plate string (e.g. `"12-345-67"`). Always rendered `dir="ltr"` regardless of app locale. The 1.5px border uses a single inline style — no Tailwind equivalent for sub-2px borders.
 
 **`MapBG`** (`src/components/ui/MapBG.jsx`)  
 Static SVG map placeholder (390×600 viewBox, `preserveAspectRatio="xMidYMid slice"`). Renders a stylized city map with road network, park area, water body, and building blocks. Accepts `dark` boolean prop — switches palette between `#E9EEF2` land (light) and `#1a1d27` land (dark). Used as:
@@ -295,15 +303,10 @@ Static SVG map placeholder (390×600 viewBox, `preserveAspectRatio="xMidYMid sli
 
 ### Bottom sheet / drawer
 
-Two patterns in the codebase with different radii — standardize on `rounded-t-[28px]` for new work:
-
-| Component | Top radius | Notes |
-|-----------|-----------|-------|
-| `JobDrawer.jsx` | `rounded-t-3xl` (24px) | Legacy value; unchanged during redesign |
-| Order Tracking bottom sheet | `rounded-t-[28px]` (28px) | Matches mockup spec |
+Map sheets (`JobDrawer`, Order Tracking) use `rounded-t-[32px]` with a soft upward shadow; modal bottom sheets use `rounded-t-[28px]`.
 
 Common elements:
-- Drag handle: `w-9 h-1 bg-neutral-400/40 rounded-full` centered, 12px padding
+- Drag handle: `w-10 h-[5px] rounded-full` centered (`#D5DDD8` / `bg-ink-subtle/40`)
 - Backdrop: `bg-black/50 backdrop-blur-sm`
 - Primary action: full-width button in `px-4 pb-safe` footer
 
@@ -397,7 +400,7 @@ Currently not implemented. When added: replace `y` transitions with instant opac
 ### Consumer MapPicker (`MapPicker.jsx`)
 
 - Tile: OpenStreetMap standard (light)
-- Pin: SVG green drop pin, `fill="#7DD9A2"` — keep in sync with `primary-500`
+- Pin: SVG green drop pin, `fill="#2FC46C"` with an ink outline (keep in sync with `primary-500`)
 - Container: `rounded-2xl overflow-hidden border border-neutral-200`
 - Zoom controls: disabled
 
@@ -406,8 +409,10 @@ Currently not implemented. When added: replace `y` transitions with instant opac
 - Tile: CartoDB Dark (`dark_all`) in dark mode, CartoDB Positron (`light_all`) in light mode — see `src/lib/mapTheme.js`. The `<TileLayer>` is `key`'d on the URL so Leaflet re-mounts it cleanly when the theme flips.
 - Washer position: CSS-animated `washer-dot` (core + pulsing ring, `WasherMarker.css`)
 - Job pins: `job-pin-dot` 12×12px CSS dots
-- Route polyline: `color={routeColor(isDark)}` — `#7DD9A2` (primary-500) on dark tiles, `#26B55F` (primary-700) on light tiles for contrast. `weight=3`, `opacity=0.85`, `dashArray="6 8"` unchanged.
-- Marker contrast: the Leaflet container carries `map-light` / `map-dark` (`mapThemeClass(isDark)`). On `light_all` tiles, `.map-light` overrides in `WasherMarker.css` swap the washer dot core to `primary-700` with a `primary-800` halo, and swap the job-pin fill to `primary-700` with a white outline.
+- Route polyline: `color={routeColor(isDark)}`: `#2FC46C` (primary-500) on dark tiles, `#1DA85A` (primary-600) on light tiles. `weight=3`, `opacity=0.85`, `dashArray="6 8"` unchanged.
+- **Job pins are payout pills** (`.job-pin-pill`: ink pill, white `₪50`) when `WorkerMap` gets a `payout` prop (Dashboard passes `payoutForTier(profile.current_tier)`); without it they fall back to `.job-pin-dot`.
+- Marker contrast: the Leaflet container carries `map-light` / `map-dark` (`mapThemeClass(isDark)`). On `light_all` tiles, `.map-light` overrides in `WasherMarker.css` swap the washer dot core to `primary-700` with a `primary-800` halo.
+- Map chrome: the washer online pill is a fixed **ink** pill (avatar, status, switch, menu) in both themes; the earnings chip is a white `shadow-float` tile.
 - Suspense fallback: `<MapBG dark={isDark} className="absolute inset-0 w-full h-full" />` while lazy chunk loads — light/dark to match.
 
 ### Consumer Order Tracking MapBG (static placeholder)
@@ -458,12 +463,12 @@ The app switches direction based on `i18next` locale. The `useDirection` hook in
 
 **One-handed reach:** Primary CTAs belong in the bottom 60% of the screen. The JobDrawer satisfies this for washers. Consumer booking CTA is the last card in the scroll area.
 
-**Bottom nav height:** 56px fixed, `pb-16` (64px) in `PageShell.jsx`.
+**Bottom nav:** floating 68px pill, 16px above the safe area; `PageShell` clears it via `--nav-height` (84px + safe area). The booking flow renders `PageShell noNav` and floats its own pay bar at `bottom: calc(16px + env(safe-area-inset-bottom))`.
 
 **Layout height variables (CSS vars in `src/index.css`):**
 
 ```css
---nav-height: calc(56px + env(safe-area-inset-bottom, 0px));
+--nav-height: calc(84px + env(safe-area-inset-bottom, 0px));
 --drawer-collapsed-height: 120px;
 --stack-gap: 12px;
 ```
@@ -499,9 +504,9 @@ Target: Wolt-level, not Calm-level.
 
 ## 14. Background treatment
 
-**Consumer pages:** `.bg-mesh` — 4 radial gradients at up to 0.42 opacity over `var(--color-surface)`. Radials are top-left (green, 0.42), top-right (green, 0.22), bottom-right (amber, 0.16), bottom-left (green, 0.30). Glass cards sit in front. Do NOT use solid white backgrounds on consumer pages.
+**Consumer pages:** `.bg-mesh` is a **flat** `var(--color-surface)` canvas (`#F2F5F3`), no gradients. White cards sit on it; contrast comes from the card border + soft shadow, and from the one bold (green or ink) card per screen.
 
-**Washer dark screen surfaces (non-map):** `.bg-mesh-dark` — 2 subtle green radials (0.10–0.14 opacity) over `var(--color-surface)` (dark: `#0f1117`). Used on dark screens that don't have a full-bleed map (Active Job header area via `MeshDark` pattern from brand spec).
+**Washer dark screen surfaces (non-map):** `.bg-mesh-dark` is likewise flat `var(--color-surface)` (dark: `#0B1410`).
 
 **Washer light screen surfaces (non-map):** Dimmed cool-neutral surfaces (`--color-surface: #e8eaee`, `--color-surface-elevated: #f3f4f7`) scoped via `[data-layout="washer"]:not(.dark)` — no `bg-mesh` pattern, no warm tint. See §3 "Washer light mode dimming".
 
@@ -509,14 +514,16 @@ Target: Wolt-level, not Calm-level.
 
 **Overlays/backdrops:** `bg-black/50 backdrop-blur-sm` for all modals, sheets, menu backdrops.
 
-**Glassmorphism:** `backdrop-blur-xl` (24px) is the maximum blur. No nested blur panels.
+**Blur:** only on modal/sheet scrims (`backdrop-blur-sm`). Never on card or chrome surfaces.
 
 ---
 
 ## 15. Patterns banned project-wide
 
-- Gradient text
-- Glassmorphism beyond existing patterns (no new frosted panels)
+- Gradient text, gradient buttons, gradient card fills
+- Frosted/translucent surfaces (`backdrop-blur` on anything but a scrim)
+- White text on brand green (`primary-500`/`600`): use `text-onbrand`
+- All-caps micro labels and any text below 12px
 - Neumorphism
 - More than one font family on a single screen
 - Skeumorphic shadows on flat buttons
@@ -524,8 +531,7 @@ Target: Wolt-level, not Calm-level.
 - Pure `#000000` — use `neutral-900` or `ink` (`#171717`)
 - Pure `#ffffff` in dark mode — use `surface-elevated` (`#1a1d27`)
 - Skeleton loaders shaped differently from the content they represent
-- Full-width buttons outside bottom-sheet footers and modals
-- `shadow-*` on buttons (map markers are the only shadow exception)
+- Colored glow shadows on buttons; floating chrome uses the neutral `shadow-float` scale
 
 ---
 
@@ -535,16 +541,11 @@ These are places where the current code drifts from the rules above, in priority
 
 | # | Issue | Location | Fix |
 |---|-------|----------|-----|
-| 1 | `EvidenceCard` and `VehicleSection` use `rounded-2xl` (16px), not `rounded-glass` (22px) | `JobDrawer.jsx` lines 80, 294 | Replace `rounded-2xl` → `rounded-glass` in those two inline glass divs |
-| 2 | `JobCard` uses `rounded-2xl` (16px) — not updated in the redesign | `JobCard.jsx` line 73 | Replace `rounded-2xl` → `rounded-glass` |
-| 3 | Bottom-sheet top radius: `JobDrawer` uses `rounded-t-3xl` (24px); Order Tracking uses `rounded-t-[28px]` (28px) | `JobDrawer.jsx`, `OrderTracking.jsx` | Standardize to `rounded-t-[28px]`; update `JobDrawer` |
-| 4 | `StatusTimeline` uses hardcoded neutral classes | `StatusTimeline.jsx` — `text-neutral-900`, `text-neutral-300` | Replace with `text-ink` / `text-edge` for dark compatibility |
-| 5 | `Toast` has no dark mode | `Toast.jsx` — `bg-white border-neutral-100` | Add `dark:bg-surface-elevated dark:border-edge dark:text-ink` |
-| 6 | `PillRow`/`GridPill` touch targets too small | `Settings.jsx` — `py-2.5` (~38px) | Change to `py-3`, add `min-height: 44px` |
-| 7 | `JobDetail.jsx` uses `.card` (white bg) on washer route | `JobDetail.jsx` | Replace `.card` with `GlassCard` or inline glass |
-| 8 | `bg-surface-glass` legacy alias exists in dark CSS vars with old opacity (0.72) | `src/index.css` `.dark {}` block, `tailwind.config.js` | Remove `--color-surface-glass` from dark vars and `surface.glass` from Tailwind config; any remaining usages should migrate to `bg-glass` |
+| 1 | `.btn-outline` is used by a few older screens where `.btn-soft` reads better | various | Migrate case by case |
+| 2 | `StatusTimeline` uses hardcoded neutral classes | `StatusTimeline.jsx`: `text-neutral-900`, `text-neutral-300` | Replace with `text-ink` / `text-edge` for dark compatibility |
+| 3 | `bg-surface-glass` legacy alias still in the Tailwind config | `tailwind.config.js`, `src/index.css` | Remove once nothing references it |
 
----
+(Resolved by MULU Fresh: card radii unified on `rounded-glass`, sheet radii unified on 32px, `Toast` themed, `JobDetail` buttons restyled.)
 
 ## 17. The disagreement protocol
 

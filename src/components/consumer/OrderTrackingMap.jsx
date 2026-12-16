@@ -20,13 +20,13 @@ function validCoord(lat, lng) {
 
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
 
-// Green "W" washer marker — matches the page's green-circle washer styling.
+// Ink washer marker with a white ring (MULU Fresh) — reads on light tiles.
 const WASHER_ICON = L.divIcon({
   html:
-    '<div style="width:38px;height:38px;border-radius:9999px;background:#26B55F;' +
+    '<div style="width:38px;height:38px;border-radius:9999px;background:#0F1A14;' +
     'border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:flex;' +
     'align-items:center;justify-content:center;color:#fff;font-weight:800;' +
-    'font-size:14px;font-family:Inter,system-ui,sans-serif;">W</div>',
+    'font-size:14px;font-family:\'Rubik Variable\',Rubik,system-ui,sans-serif;">W</div>',
   iconSize:   [38, 38],
   iconAnchor: [19, 19],
   className:  'order-washer-marker',
@@ -36,9 +36,9 @@ const WASHER_ICON = L.divIcon({
 const JOB_PIN_ICON = L.divIcon({
   html:
     '<div style="position:relative;width:40px;height:40px;">' +
-    '<div style="position:absolute;inset:0;border-radius:9999px;background:rgba(125,217,162,0.22);"></div>' +
-    '<div style="position:absolute;inset:7px;border-radius:9999px;background:#fff;border:2px solid #26B55F;"></div>' +
-    '<div style="position:absolute;inset:16px;border-radius:9999px;background:#26B55F;"></div>' +
+    '<div style="position:absolute;inset:0;border-radius:9999px;background:rgba(47,196,108,0.22);"></div>' +
+    '<div style="position:absolute;inset:7px;border-radius:9999px;background:#fff;border:2px solid #0F8544;"></div>' +
+    '<div style="position:absolute;inset:16px;border-radius:9999px;background:#0F8544;"></div>' +
     '</div>',
   iconSize:   [40, 40],
   iconAnchor: [20, 20],

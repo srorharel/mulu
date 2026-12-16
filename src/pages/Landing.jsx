@@ -58,7 +58,7 @@ export default function Landing() {
                 className="flex items-center gap-3.5 rounded-2xl bg-white/55 border border-primary-100 px-4 py-3 text-start"
               >
                 <div className="rounded-xl bg-primary-50 p-2.5 shrink-0">
-                  <Icon className="h-5 w-5 text-primary-600" />
+                  <Icon className="h-5 w-5 text-primary-700" />
                 </div>
                 <span className="text-[15px] font-medium text-neutral-700">{text}</span>
               </motion.li>
@@ -80,7 +80,7 @@ export default function Landing() {
           <motion.div {...tapProps}>
             <Link
               to="/login"
-              className="btn w-full justify-center border border-primary-200 text-primary-600 hover:bg-primary-50 text-base py-4"
+              className="btn w-full justify-center border border-primary-200 text-primary-700 hover:bg-primary-50 text-base py-4"
             >
               {t('auth.login')}
             </Link>

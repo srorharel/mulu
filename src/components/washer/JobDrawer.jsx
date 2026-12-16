@@ -63,15 +63,15 @@ function EvidencePhotoSlot({ label, path, preview, isUploading, error, onSelect 
   const [cameraOpen, setCameraOpen] = useState(false)
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[11px] font-semibold text-ink-muted text-center truncate">{label}</span>
+      <span className="text-[12px] font-semibold text-ink-muted text-center truncate">{label}</span>
       <button
         type="button"
         disabled={isUploading}
         onClick={() => setCameraOpen(true)}
-        className={`aspect-square rounded-xl border-2 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden transition-colors ${
+        className={`aspect-square rounded-[14px] border-2 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden transition-colors ${
           (path || preview)
             ? 'border-accent/30 bg-accent-muted'
-            : 'border-dashed border-glass-border bg-glass'
+            : 'border-dashed border-edge bg-surface-elevated'
         } disabled:opacity-60`}
       >
         {isUploading ? (
@@ -80,17 +80,17 @@ function EvidencePhotoSlot({ label, path, preview, isUploading, error, onSelect 
           <img src={preview} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : path ? (
           <>
-            <CheckCircle className="h-5 w-5 text-accent" />
-            <span className="text-[10px] text-accent font-semibold">{t('washer.drawer.uploaded')}</span>
+            <CheckCircle className="h-5 w-5 text-primary-700 dark:text-accent" />
+            <span className="text-[12px] text-primary-700 dark:text-accent font-semibold">{t('washer.drawer.uploaded')}</span>
           </>
         ) : (
           <>
             <Camera className="h-5 w-5 text-ink-muted" />
-            <span className="text-[10px] text-ink-muted">{t('washer.drawer.required')}</span>
+            <span className="text-[12px] text-ink-muted">{t('washer.drawer.required')}</span>
           </>
         )}
       </button>
-      {error && <p className="text-[10px] text-danger-500 text-center leading-snug">{error}</p>}
+      {error && <p className="text-[12px] text-danger-600 text-center leading-snug">{error}</p>}
       {cameraOpen && (
         <InAppCamera
           title={label}
@@ -143,14 +143,14 @@ function SlideToggle({ online, onToggle, toggling }) {
       aria-label={t('washer.toggle.ariaLabel')}
       className="flex items-center gap-2 shrink-0"
     >
-      <span className={`text-xs font-medium ${online ? 'text-accent' : 'text-ink-muted'}`}>
+      <span className={`text-xs font-medium ${online ? 'text-primary-700 dark:text-accent' : 'text-ink-muted'}`}>
         {toggling ? '…' : online ? t('washer.toggle.online') : t('washer.toggle.offline')}
       </span>
       <motion.div
         className="relative w-11 h-6 rounded-full border"
         animate={{
-          backgroundColor: online ? 'rgba(125,217,162,0.20)' : 'rgba(255,255,255,0.06)',
-          borderColor:      online ? 'rgba(125,217,162,0.45)' : 'rgba(255,255,255,0.12)',
+          backgroundColor: online ? 'rgba(47,196,108,0.20)' : 'rgba(255,255,255,0.06)',
+          borderColor:      online ? 'rgba(47,196,108,0.45)' : 'rgba(255,255,255,0.12)',
         }}
         transition={TOGGLE_SPRING}
       >
@@ -187,9 +187,9 @@ function StatusBadge({ status, t }) {
   const key = MAP[status]
   if (!key) return null
   return (
-    <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-primary-700 shrink-0">
-      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse shrink-0" />
-      <span className="text-[11px] font-bold text-white uppercase tracking-[0.3px]">{t(key)}</span>
+    <div className="flex items-center gap-1.5 h-8 px-3 rounded-full bg-primary-500 shrink-0">
+      <span className="w-1.5 h-1.5 rounded-full bg-onbrand animate-pulse motion-reduce:animate-none shrink-0" />
+      <span className="text-[13px] font-bold text-onbrand">{t(key)}</span>
     </div>
   )
 }
@@ -226,24 +226,24 @@ function WasherStageDots({ status, t }) {
             <div className="flex flex-col items-center gap-1.5 flex-1 min-w-0">
               <div
                 className={`flex items-center justify-center rounded-full shrink-0 transition-colors ${
-                  active ? 'w-8 h-8 bg-primary-600 text-white'
-                  : done ? 'w-7 h-7 bg-primary-600 text-white'
+                  active ? 'w-8 h-8 bg-primary-500 text-onbrand'
+                  : done ? 'w-7 h-7 bg-primary-500 text-onbrand'
                   : 'w-7 h-7 border-2 border-edge text-ink-subtle'
                 }`}
-                style={active ? { boxShadow: '0 0 0 5px rgba(125,217,162,0.22)' } : undefined}
+                style={active ? { boxShadow: '0 0 0 5px rgba(47,196,108,0.22)' } : undefined}
               >
                 {done
                   ? <Check className="h-4 w-4" strokeWidth={3} />
                   : <StepIcon className={active ? 'h-[17px] w-[17px]' : 'h-4 w-4'} strokeWidth={2} />}
               </div>
-              <p className={`text-[11px] leading-tight text-center ${
+              <p className={`text-[12px] leading-tight text-center ${
                 active ? 'font-bold text-ink'
                 : done ? 'font-medium text-primary-700 dark:text-accent'
                 : 'font-medium text-ink-muted'
               }`}>{t(`washer.drawer.stage.${stage.key}`)}</p>
             </div>
             {i < STAGES.length - 1 && (
-              <div className={`flex-[0.5] h-[3px] rounded-full mt-3.5 shrink-0 ${done ? 'bg-primary-600' : 'bg-edge'}`} />
+              <div className={`flex-[0.5] h-[3px] rounded-full mt-3.5 shrink-0 ${done ? 'bg-primary-500' : 'bg-edge'}`} />
             )}
           </Fragment>
         )
@@ -301,12 +301,12 @@ function VehicleSection({ order }) {
   const lightboxUrls = photoUrls.filter(Boolean)
 
   return (
-    <div className={`bg-glass border backdrop-blur-xl rounded-2xl p-4 flex flex-col gap-3 ${
-      isHighlighted ? 'border-accent/40' : 'border-glass-border'
+    <div className={`bg-surface-elevated border rounded-glass p-4 flex flex-col gap-3 ${
+      isHighlighted ? 'border-primary-500' : 'border-edge'
     }`}>
       <div className="flex items-center gap-2">
-        <Car className="h-4 w-4 text-accent shrink-0" />
-        <p className="text-sm font-semibold text-accent">{t('washer.drawer.vehicle.title')}</p>
+        <Car className="h-4 w-4 text-primary-700 dark:text-accent shrink-0" />
+        <p className="text-sm font-semibold text-primary-700 dark:text-accent">{t('washer.drawer.vehicle.title')}</p>
       </div>
 
       {!hasInfo ? (
@@ -396,7 +396,7 @@ function VehicleSection({ order }) {
             <button
               type="button"
               onClick={() => { setLightboxIndex(0); setLightboxOpen(true) }}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-accent-muted text-accent text-[13px] font-semibold border border-accent/20"
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-accent-muted text-primary-800 dark:text-accent text-[13px] font-semibold border border-accent/20"
             >
               <Images className="h-4 w-4" />
               {t('washer.drawer.vehicle.viewPhotos')}
@@ -738,7 +738,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
       <VehicleSection order={order} />
 
       {/* ── Customer card ── */}
-      <div className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-3.5 flex flex-col gap-3">
+      <div className="bg-glass border border-glass-border rounded-glass p-3.5 flex flex-col gap-3">
         {/* Customer row: avatar + name + rating + action buttons */}
         <div className="flex items-center gap-3">
           <div
@@ -793,7 +793,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
 
         {/* Location + access notes + Waze */}
         <div className="flex items-center gap-2.5 pt-2.5 border-t border-glass-border">
-          <div className="w-8 h-8 rounded-[10px] bg-accent-muted flex items-center justify-center text-accent shrink-0">
+          <div className="w-8 h-8 rounded-[10px] bg-accent-muted flex items-center justify-center text-primary-800 dark:text-accent shrink-0">
             <MapPin className="h-4 w-4" />
           </div>
           <div className="flex-1 min-w-0">
@@ -809,7 +809,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
               href={wazeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1.5 rounded-[10px] bg-accent-muted text-accent text-[11px] font-bold shrink-0"
+              className="px-2.5 py-1.5 rounded-[10px] bg-accent-muted text-primary-800 dark:text-accent text-[11px] font-bold shrink-0"
             >
               {t('washer.nav.openIn', { app: 'Waze' })}
             </a>
@@ -820,7 +820,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
       {/* ── Stage progress ── */}
       <div className="bg-surface-elevated border border-edge rounded-glass p-4 flex flex-col gap-3.5">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-bold text-primary-700 dark:text-accent uppercase tracking-[0.4px]">
+          <p className="text-[13px] font-bold text-primary-700 dark:text-accent ">
             {t('washer.drawer.stage.label')}
           </p>
           <p className="text-[11px] font-semibold text-ink-muted">
@@ -832,7 +832,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
 
       {/* ── Arrival photos — upload before marking arrived ── */}
       {isArriving && (
-        <div className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-4 flex flex-col gap-3">
+        <div className="bg-glass border border-glass-border rounded-glass p-4 flex flex-col gap-3">
           <div>
             <p className="text-sm font-semibold text-ink">{t('washer.drawer.arrivalPhotos.title')}</p>
             <p className="text-xs text-ink-muted mt-0.5">{t('washer.drawer.arrivalPhotos.subtitle')}</p>
@@ -850,7 +850,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
 
       {/* ── Completion photos — upload before submitting for approval ── */}
       {isCompleting && (
-        <div className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-4 flex flex-col gap-3">
+        <div className="bg-glass border border-glass-border rounded-glass p-4 flex flex-col gap-3">
           <div>
             <p className="text-sm font-semibold text-ink">{t('washer.drawer.completionPhotos.title')}</p>
             <p className="text-xs text-ink-muted mt-0.5">{t('washer.drawer.completionPhotos.subtitle')}</p>
@@ -868,7 +868,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
 
       {/* ── Decline banner — shown when washer needs to fix and resubmit ── */}
       {order.status === 'in_progress' && order.decline_count > 0 && order.decline_reason && (
-        <div className="bg-danger-500/10 border border-danger-500/30 backdrop-blur-xl rounded-glass p-4">
+        <div className="bg-danger-500/10 border border-danger-500/30 rounded-glass p-4">
           <div className="flex items-center gap-2 text-danger-500 font-semibold mb-1">
             <XCircle className="w-4 h-4 shrink-0" />
             <span className="text-sm">{t('washer.drawer.declineBanner.title')}</span>
@@ -892,7 +892,7 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
       {order.status === 'completed' && (
         <div className="bg-surface-elevated border border-edge rounded-glass p-5 text-center flex flex-col items-center gap-2">
           <div className="w-12 h-12 rounded-2xl bg-accent-muted flex items-center justify-center">
-            <CheckCircle className="w-6 h-6 text-primary-600 dark:text-accent" />
+            <CheckCircle className="w-6 h-6 text-primary-700 dark:text-accent" />
           </div>
           <p className="text-[15px] font-bold text-ink">{t('washer.drawer.jobCompleted')}</p>
         </div>
@@ -903,22 +903,21 @@ function ActiveJobPanel({ activeJob, order, mutateOrder, onJobDone, position }) 
         <>
           {/* Earnings strip */}
           <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-[14px] bg-accent-muted border border-accent/20">
-            <p className="text-[10px] font-semibold text-ink-muted uppercase tracking-wider">
+            <p className="text-[13px] font-semibold text-ink-muted">
               {t('washer.drawer.earnings.label')}
             </p>
             <div className="flex-1" />
             {/* Locked-in tier payout (payout_amount, set at acceptance) — the same
                 rating-based number the nearby list + JobDetail showed. base_price is
                 a legacy fallback for orders predating tier payouts. */}
-            <p className="text-[16px] font-extrabold text-accent tracking-[-0.3px]">₪{order.payout_amount ?? order.base_price}</p>
+            <p dir="ltr" className="text-[22px] font-extrabold text-ink tracking-[-0.4px] tabular-nums">₪{order.payout_amount ?? order.base_price}</p>
           </div>
 
           {/* Primary action */}
           <button
             onClick={isActionDisabled ? undefined : advance}
             disabled={isActionDisabled}
-            className="w-full h-[54px] rounded-2xl bg-gradient-to-b from-primary-500 to-primary-700 text-white font-extrabold text-[16px] flex items-center justify-center gap-2.5 disabled:opacity-50"
-            style={{ boxShadow: '0 8px 22px rgba(38,181,95,0.45), inset 0 1px 0 rgba(255,255,255,0.3)' }}
+            className="w-full h-14 rounded-full bg-primary-500 text-onbrand font-bold text-[17px] flex items-center justify-center gap-2.5 active:bg-primary-600 disabled:opacity-50"
           >
             {advancing
               ? <Loader2 className="h-5 w-5 animate-spin" />
@@ -1084,7 +1083,7 @@ export default function JobDrawer({ jobs, loading, selectedJobId, online, onTogg
         ? <button
             onClick={() => setCancelConfirmOpen(true)}
             disabled={cancelling}
-            className="flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-danger-500 bg-danger-500/10 border border-danger-500/20 hover:bg-danger-500/20 transition-colors shrink-0"
+            className="flex items-center gap-1.5 rounded-full h-8 px-3 text-[13px] font-semibold text-danger-600 bg-danger-500/10 hover:bg-danger-500/20 transition-colors shrink-0"
           >
             {cancelling
               ? <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1102,12 +1101,12 @@ export default function JobDrawer({ jobs, loading, selectedJobId, online, onTogg
       dragElastic={{ top: 0.05, bottom: 0.12 }}
       style={{ y, height: expandedH, bottom: 'var(--nav-height, 56px)' }}
       onDragEnd={onDragEnd}
-      className="fixed inset-x-0 z-30 flex flex-col bg-glass border-t border-glass-border backdrop-blur-xl rounded-t-3xl"
+      className="fixed inset-x-0 z-30 flex flex-col bg-glass border-t border-glass-border rounded-t-[32px] shadow-[0_-10px_30px_rgba(15,26,20,0.14)]"
     >
       {/* Drag handle — shown in job-list mode AND in releasable active mode (en_route+) */}
       <div className="flex justify-center pt-3 pb-2 shrink-0 touch-none" style={{ cursor: (!isActive || releasable) ? undefined : 'default' }}>
         {(!isActive || releasable)
-          ? <div className="w-9 h-1 bg-neutral-400/40 rounded-full cursor-grab active:cursor-grabbing" />
+          ? <div className="w-10 h-[5px] bg-ink-subtle/40 rounded-full cursor-grab active:cursor-grabbing" />
           : <div className="w-9 h-1" />
         }
       </div>
@@ -1117,10 +1116,10 @@ export default function JobDrawer({ jobs, loading, selectedJobId, online, onTogg
         /* Active-job header: job ID + title + status badge + cancel */
         <div className="px-4 pt-1 pb-3 shrink-0 flex items-center gap-3">
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-semibold text-ink-muted uppercase tracking-[0.4px]">
+            <p className="text-[13px] font-medium text-ink-muted">
               {t('washer.drawer.jobId', { id: (order?.id ?? activeJob?.id ?? '').slice(0, 6).toUpperCase() })}
             </p>
-            <p className="text-[17px] font-extrabold text-ink tracking-[-0.4px] leading-tight">
+            <p className="text-[20px] font-extrabold text-ink tracking-[-0.4px] leading-tight">
               {t('washer.drawer.activeJob')}
             </p>
           </div>
@@ -1139,16 +1138,15 @@ export default function JobDrawer({ jobs, loading, selectedJobId, online, onTogg
       ) : (
         /* Job-list header: title + count/loading */
         <Editable id="washer.dashboard.jobDrawerHead">
-        <div className="px-4 pb-3 shrink-0 flex items-center justify-between gap-3">
+        <div className="px-5 pb-3 shrink-0 flex items-center justify-between gap-3">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <p className="text-base font-bold text-ink leading-tight">{drawerTitle}</p>
-            {online && !loading && jobs.length > 0 && (
-              <p className="text-xs text-ink-muted">
-                {t('washer.drawer.jobsNearbyCount', { count: jobs.length })}
-              </p>
-            )}
+            <p className="text-[21px] font-extrabold text-ink tracking-[-0.4px] leading-tight">
+              {online && !loading && jobs.length > 0
+                ? t('washer.drawer.jobsNearbyCount', { count: jobs.length })
+                : drawerTitle}
+            </p>
             {loading && (
-              <p className="text-xs text-ink-muted">{t('washer.drawer.lookingForJobs')}</p>
+              <p className="text-[13px] text-ink-muted">{t('washer.drawer.lookingForJobs')}</p>
             )}
           </div>
         </div>
@@ -1186,16 +1184,16 @@ export default function JobDrawer({ jobs, loading, selectedJobId, online, onTogg
           {!loading && !online && (
             <div className="flex flex-col items-center gap-3 pt-10 text-center">
               <MoonStar className="h-9 w-9 text-ink-muted/50" />
-              <p className="text-sm font-semibold text-ink">{t('washer.drawer.goOnline')}</p>
-              <p className="text-xs text-ink-muted/70">{t('washer.drawer.goOnlineHint')}</p>
+              <p className="text-[15px] font-semibold text-ink">{t('washer.drawer.goOnline')}</p>
+              <p className="text-[13px] text-ink-muted">{t('washer.drawer.goOnlineHint')}</p>
             </div>
           )}
 
           {!loading && online && jobs.length === 0 && (
             <div className="flex flex-col items-center gap-3 pt-10 text-center">
               <Sparkles className="h-9 w-9 text-primary-700" />
-              <p className="text-sm font-semibold text-ink">{t('washer.drawer.noJobs')}</p>
-              <p className="text-xs text-ink-muted/70">{t('washer.drawer.noJobsHint')}</p>
+              <p className="text-[15px] font-semibold text-ink">{t('washer.drawer.noJobs')}</p>
+              <p className="text-[13px] text-ink-muted">{t('washer.drawer.noJobsHint')}</p>
             </div>
           )}
 

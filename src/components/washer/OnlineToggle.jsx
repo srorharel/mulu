@@ -12,9 +12,9 @@ export default function OnlineToggle({ online, onToggle, disabled }) {
       transition={SPRING}
       onClick={onToggle}
       disabled={disabled}
-      className={`fixed z-40 flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold shadow-lg backdrop-blur-xl border transition-colors ${
+      className={`fixed z-40 flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold shadow-float border transition-colors ${
         online
-          ? 'bg-primary-500/90 border-primary-400/40 text-white'
+          ? 'bg-primary-500 border-primary-500 text-onbrand'
           : 'bg-glass border-glass-border text-ink-muted'
       }`}
       style={{

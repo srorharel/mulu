@@ -41,7 +41,7 @@ export default function LogoSpotlight({ size = 118, animate = true }) {
 
       {/* logo badge — fills the circle, white ring frames it (no white behind) */}
       <div
-        className="absolute overflow-hidden rounded-full border-white bg-primary-600 shadow-[0_12px_30px_rgba(38,181,95,0.35)]"
+        className="absolute overflow-hidden rounded-full border-white bg-primary-500 shadow-[0_12px_30px_rgba(47,196,108,0.35)]"
         style={{ inset: '15%', borderWidth: ringWidth }}
       >
         <img

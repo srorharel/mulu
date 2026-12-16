@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, useMotionValue, animate } from 'framer-motion'
-import { Car, MapPin, Navigation, Clock, ChevronRight } from 'lucide-react'
+import { Car, MapPin, Navigation, Clock, ArrowLeft } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useReverseGeocode, looksLikeCoords } from '../lib/geocode.js'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -92,51 +92,55 @@ export default function JobCard({ job, onClick, highlight = false }) {
       animate={{
         boxShadow: highlight
           ? [
-              '0 0 0 0px rgba(125,217,162,0)',
-              '0 0 0 3px rgba(125,217,162,0.65)',
-              '0 0 0 3px rgba(125,217,162,0)',
+              '0 0 0 0px rgba(47,196,108,0)',
+              '0 0 0 3px rgba(47,196,108,0.65)',
+              '0 0 0 3px rgba(47,196,108,0)',
             ]
-          : '0 0 0 0px rgba(125,217,162,0)',
+          : '0 0 0 0px rgba(47,196,108,0)',
       }}
       transition={{ duration: 0.7 }}
-      className="bg-surface-elevated border border-edge rounded-2xl p-3.5 flex flex-col gap-3 cursor-grab active:cursor-grabbing select-none"
+      className={`bg-surface-elevated border rounded-glass px-3.5 pt-3.5 pb-3 flex flex-col gap-3 cursor-grab active:cursor-grabbing select-none ${
+        highlight ? 'border-primary-500 border-2' : 'border-edge'
+      }`}
     >
       {/* Vehicle + payout hero */}
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-100 dark:bg-accent-muted shrink-0">
-          <Car className="h-5 w-5 text-primary-700 dark:text-accent" strokeWidth={2} />
+        <span className="flex h-12 w-12 items-center justify-center rounded-[15px] bg-primary-50 dark:bg-accent-muted shrink-0">
+          <Car className="h-6 w-6 text-primary-700 dark:text-accent" strokeWidth={2} />
         </span>
         <div className="flex-1 min-w-0">
-          <p className="text-[15px] font-bold text-ink leading-tight truncate">{t(`carLabels.${job.car_type}`)}</p>
-          <p className="text-[12px] text-ink-muted">{t(`serviceLabels.${job.service_type || 'wash'}`)}</p>
+          <p className="text-[17px] font-bold text-ink leading-tight truncate">{t(`carLabels.${job.car_type}`)}</p>
+          <p className="text-[13px] text-ink-muted">{t(`serviceLabels.${job.service_type || 'wash'}`)}</p>
         </div>
-        <p className="text-[23px] font-extrabold text-primary-700 dark:text-accent leading-none shrink-0" dir="ltr">
+        <p className="text-[28px] font-extrabold text-ink tracking-[-0.6px] leading-none shrink-0 tabular-nums" dir="ltr">
           ₪{payout}
         </p>
       </div>
 
       {/* Geocoded address */}
       {address && (
-        <div className="flex items-center gap-1.5 text-[12px] text-ink-muted">
-          <MapPin className="h-3.5 w-3.5 shrink-0" />
+        <div className="flex items-center gap-1.5 text-[14px] text-ink-muted">
+          <MapPin className="h-4 w-4 shrink-0" />
           <span className="leading-snug truncate">{address}</span>
         </div>
       )}
 
       {/* Distance pill + posted-ago + open affordance */}
       <div className="flex items-center gap-2">
-        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-primary-50 dark:bg-accent-muted text-[12px] font-semibold text-primary-700 dark:text-accent">
+        <span className="inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-primary-50 dark:bg-accent-muted text-[13px] font-bold text-primary-800 dark:text-accent">
           <Navigation className="h-3.5 w-3.5" />
           {distKm} {t('common.km')}
         </span>
         {posted && (
-          <span className="inline-flex items-center gap-1 text-[12px] text-ink-muted">
+          <span className="inline-flex items-center gap-1 text-[13px] text-ink-muted">
             <Clock className="h-3.5 w-3.5" />
             {posted}
           </span>
         )}
         <div className="flex-1" />
-        <ChevronRight className="h-4 w-4 text-ink-subtle rtl:rotate-180 shrink-0" />
+        <span className="w-9 h-9 rounded-full bg-onbrand text-primary-500 flex items-center justify-center shrink-0 dark:bg-primary-500 dark:text-onbrand" aria-hidden="true">
+          <ArrowLeft className="h-[18px] w-[18px] ltr:rotate-180" strokeWidth={2.4} />
+        </span>
       </div>
     </motion.div>
   )

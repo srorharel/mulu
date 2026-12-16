@@ -306,7 +306,7 @@
         "totalVat": "Total",
         "vatBreakdown": "Includes {{rate}}% VAT (₪{{amount}})",
         "includesVat": "Includes {{rate}}% VAT (₪{{amount}})",
-        "firstWashBadge": "🎁 {{percent}}% off · first wash"
+        "firstWashBadge": "{{percent}}% off first wash"
       },
       "submit": {
         "needsPhotos": "Add all 4 vehicle photos to continue"
@@ -503,6 +503,7 @@
       },
       "eta": {
         "arrivingIn": "Arriving in",
+        "minUnit": "min",
         "placeholder": "~15 min"
       },
       "washer": {

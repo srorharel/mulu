@@ -8,19 +8,25 @@ export default {
   theme: {
     extend: {
       colors: {
-        // ── Existing palette (all consumers of primary-*, success-*, etc. unchanged) ──
+        // ── MULU Fresh green ramp (DESIGN.md §3) ──────────────────────────────
+        // 500 = the logo green: button/hero FILL, always with ink text
+        //       (text-onbrand, 7.8:1). Never white text on 500/600.
+        // 700 = green TEXT/icons on white (4.7:1). 800 = text on 50/100 tints.
         primary: {
-          50:  '#F3FCF7',
-          100: '#E5F6EC',
-          200: '#D4EDDE',
-          300: '#B9E5CB',
-          400: '#9CDEB6',
-          500: '#7DD9A2',
-          600: '#47D17F',
-          700: '#26B55F',
-          800: '#1C8747',
-          900: '#135C30',
+          50:  '#ECFAF1',
+          100: '#D3F3DF',
+          200: '#A8E7C0',
+          300: '#7DDBA1',
+          400: '#4ED487',
+          500: '#2FC46C',
+          600: '#1DA85A',
+          700: '#0F8544',
+          800: '#0A6A36',
+          900: '#064A26',
         },
+        // Fixed ink for text/icons ON a brand-green fill. Does NOT flip in dark
+        // mode (a green button keeps dark text in both themes).
+        onbrand: '#0F1A14',
         success: {
           50:  '#f0fdf4',
           500: '#22c55e',
@@ -70,15 +76,21 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        // Rubik covers Hebrew AND Latin (Inter has no Hebrew glyphs, so every
+        // Hebrew string used to fall back to a system font).
+        // Bundled as 'Rubik Variable' (@fontsource-variable/rubik, see main.jsx).
+        sans: ['"Rubik Variable"', 'Rubik', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {
-        'glass':    '22px',
+        'glass':    '24px',
         'glass-sm': '18px',
       },
       boxShadow: {
-        'glass':      '0 6px 20px rgba(15,40,30,0.06), 0 2px 6px rgba(15,40,30,0.04)',
+        // Cards: hairline contact + soft drop. Float: tab bar, pay bar, map chrome.
+        'glass':      '0 1px 2px rgba(16,26,20,0.04), 0 6px 18px rgba(16,26,20,0.05)',
         'glass-dark': '0 4px 16px rgba(0,0,0,0.35)',
+        'float':      '0 10px 30px rgba(15,26,20,0.16)',
+        'float-dark': '0 10px 30px rgba(15,26,20,0.30)',
       },
     },
   },

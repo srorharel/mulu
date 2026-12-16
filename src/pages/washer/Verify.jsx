@@ -16,7 +16,7 @@ const BUCKET = 'washer-verification'
 function SectionHeader({ number, title, done }) {
   return (
     <div className="flex items-center gap-3">
-      <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${done ? 'bg-primary-500 text-white' : 'bg-neutral-200 text-neutral-600'}`}>
+      <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${done ? 'bg-primary-500 text-onbrand' : 'bg-black/[0.06] text-ink-muted'}`}>
         {done ? <CheckCircle className="h-4 w-4" /> : number}
       </div>
       <h2 className="font-semibold text-neutral-900">{title}</h2>
@@ -55,7 +55,7 @@ function FileUploadSlot({ label, hint, accept, onUploaded, uploaded, busy, chang
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-300 text-sm text-neutral-600 hover:border-primary-400 hover:text-primary-600 transition-colors"
+          className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-300 text-sm text-neutral-600 hover:border-primary-400 hover:text-primary-700 transition-colors"
         >
           <Upload className="h-4 w-4" />
           {label}
@@ -215,7 +215,7 @@ export default function Verify() {
               <div className="rounded-xl bg-primary-500 p-2">
                 <Waves className="h-5 w-5 text-white" />
               </div>
-              <span className="text-xl font-bold text-primary-600">MULU</span>
+              <span className="text-xl font-bold text-primary-700">MULU</span>
             </div>
             <div className="w-16" />
           </div>
@@ -276,7 +276,7 @@ export default function Verify() {
                     type="button"
                     onClick={() => setSelfieModalOpen(true)}
                     disabled={submitting}
-                    className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-300 text-sm text-neutral-600 hover:border-primary-400 hover:text-primary-600 transition-colors"
+                    className="flex items-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-neutral-300 text-sm text-neutral-600 hover:border-primary-400 hover:text-primary-700 transition-colors"
                   >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                       <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />

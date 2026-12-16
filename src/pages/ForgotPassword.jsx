@@ -43,7 +43,7 @@ export default function ForgotPassword() {
             <div className="absolute -inset-1 rounded-full bg-primary-300/25 blur-2xl" aria-hidden="true" />
             <div className="absolute inset-0 rounded-full border border-primary-300/50" aria-hidden="true" />
             <div className="absolute inset-[18px] rounded-full bg-primary-50 flex items-center justify-center">
-              <MailCheck className="h-10 w-10 text-primary-500" />
+              <MailCheck className="h-10 w-10 text-primary-700" />
             </div>
           </div>
           <div>
@@ -56,7 +56,7 @@ export default function ForgotPassword() {
               />
             </p>
           </div>
-          <Link to="/login" className="text-primary-600 font-semibold text-sm">
+          <Link to="/login" className="text-primary-700 font-semibold text-sm">
             {t('signup.backToSignIn')}
           </Link>
         </GlassCard>
@@ -93,7 +93,7 @@ export default function ForgotPassword() {
         </GlassCard>
 
         <p className="text-center text-sm text-neutral-500">
-          <Link to="/login" className="text-primary-600 font-semibold">{t('signup.backToSignIn')}</Link>
+          <Link to="/login" className="text-primary-700 font-semibold">{t('signup.backToSignIn')}</Link>
         </p>
       </motion.div>
     </div>

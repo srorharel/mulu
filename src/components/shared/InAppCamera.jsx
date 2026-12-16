@@ -276,7 +276,7 @@ export default function InAppCamera({ onCapture, onClose, facingMode = 'environm
             <button
               type="button"
               onClick={use}
-              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 26px', background: '#26B55F', color: '#fff', borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15 }}
+              style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 26px', background: '#2FC46C', color: '#0F1A14', borderRadius: 14, border: 'none', fontWeight: 700, fontSize: 15 }}
             >
               <Check size={18} strokeWidth={3} /> {t('camera.use')}
             </button>

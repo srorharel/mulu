@@ -44,7 +44,7 @@ export default function LegalUpdateModal() {
         style={{ maxHeight: 'min(90dvh, 720px)' }}
       >
         <div className="px-6 pt-5 pb-3 shrink-0 border-b border-edge">
-          <p className="text-[11px] font-semibold text-primary-600 dark:text-accent uppercase tracking-wide">
+          <p className="text-[13px] font-semibold text-primary-700 dark:text-accent ">
             {t('legal.modal.badge')}
           </p>
           <p className="text-[18px] font-bold text-ink leading-tight mt-1">{doc.title}</p>

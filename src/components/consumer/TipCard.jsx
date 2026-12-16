@@ -36,7 +36,7 @@ export default function TipCard({ order, onTipped }) {
   if (alreadyTipped) {
     return (
       <div className="rounded-glass p-4 bg-primary-50 dark:bg-accent-muted border border-primary-200 flex items-center justify-center gap-2">
-        <Check className="h-4 w-4 text-primary-600 dark:text-accent shrink-0" />
+        <Check className="h-4 w-4 text-primary-700 dark:text-accent shrink-0" />
         <p className="text-sm font-semibold text-primary-700 dark:text-accent">
           {t('consumer.tip.added', { amount: shownAmount })}
         </p>
@@ -47,7 +47,7 @@ export default function TipCard({ order, onTipped }) {
   return (
     <div className="rounded-glass p-4 bg-white dark:bg-surface-elevated border border-edge flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <Heart className="h-4 w-4 text-primary-600 dark:text-accent shrink-0" />
+        <Heart className="h-4 w-4 text-primary-700 dark:text-accent shrink-0" />
         <p className="text-sm font-bold text-ink">{t('consumer.tip.title')}</p>
       </div>
       <p className="text-xs text-ink-muted">{t('consumer.tip.subtitle')}</p>
@@ -83,7 +83,7 @@ export default function TipCard({ order, onTipped }) {
           type="button"
           disabled={sending || !custom}
           onClick={() => sendTip(custom)}
-          className="px-4 py-2.5 rounded-xl bg-primary-600 text-white font-bold text-sm disabled:opacity-50 flex items-center gap-1.5"
+          className="h-11 px-4 rounded-full bg-primary-500 text-onbrand font-bold text-sm disabled:opacity-50 flex items-center gap-1.5"
         >
           {sending && <Loader2 className="h-4 w-4 animate-spin" />}
           {t('consumer.tip.send')}

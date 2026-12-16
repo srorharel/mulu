@@ -41,7 +41,7 @@ export default function NavLauncher({ activeJob }) {
       whileTap={{ scale: 0.92 }}
       transition={SPRING}
       aria-label={label}
-      className="flex items-center justify-center w-11 h-11 rounded-2xl shadow-lg backdrop-blur-xl border bg-glass border-glass-border shrink-0"
+      className="flex items-center justify-center w-11 h-11 rounded-2xl shadow-lg border bg-glass border-glass-border shrink-0"
     >
       <img src={logo} alt="" aria-hidden="true" className="w-6 h-6" />
     </motion.a>

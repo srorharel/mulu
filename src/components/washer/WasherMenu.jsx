@@ -93,7 +93,7 @@ export default function WasherMenu({ open, onClose, online }) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={MENU_SPRING}
-            className="fixed top-0 bottom-0 z-50 w-4/5 max-w-xs flex flex-col bg-surface-elevated backdrop-blur-xl border-e border-edge rounded-e-glass overflow-hidden outline-none"
+            className="fixed top-0 bottom-0 z-50 w-4/5 max-w-xs flex flex-col bg-surface-elevated border-e border-edge rounded-e-glass overflow-hidden outline-none"
             style={{ insetInlineStart: 0 }}
           >
             {/* User header */}
@@ -101,14 +101,14 @@ export default function WasherMenu({ open, onClose, online }) {
               className="px-5 pb-5 flex items-center gap-4"
               style={{ paddingTop: 'max(2rem, calc(env(safe-area-inset-top, 0px) + 1.5rem))' }}
             >
-              <div className="h-12 w-12 rounded-full bg-gradient-to-br from-primary-400 to-primary-600 flex items-center justify-center shrink-0">
-                <span className="text-lg font-extrabold text-surface-elevated">{initials}</span>
+              <div className="h-12 w-12 rounded-full bg-primary-100 flex items-center justify-center shrink-0">
+                <span className="text-lg font-extrabold text-primary-800">{initials}</span>
               </div>
               <div className="min-w-0">
                 <p className="font-semibold text-ink truncate">{displayName}</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className={`h-2 w-2 rounded-full shrink-0 ${online ? 'bg-accent' : 'bg-neutral-500'}`} />
-                  <span className={`text-sm ${online ? 'text-accent' : 'text-ink-muted'}`}>
+                  <span className={`text-sm ${online ? 'text-primary-700 dark:text-accent' : 'text-ink-muted'}`}>
                     {online ? t('washer.toggle.online') : t('washer.toggle.offline')}
                   </span>
                 </div>
@@ -127,7 +127,7 @@ export default function WasherMenu({ open, onClose, online }) {
                   className="w-full flex items-center gap-3 px-4 min-h-[44px] py-2 text-start touch-manipulation active:bg-white/5 transition-colors"
                 >
                   <span className="relative shrink-0 h-9 w-9 rounded-xl bg-accent-muted flex items-center justify-center">
-                    <Icon className="h-5 w-5 text-accent" />
+                    <Icon className="h-5 w-5 text-primary-700 dark:text-accent" />
                     {to === '/support' && supportUnread > 0 && (
                       <span
                         data-testid="support-unread-dot"

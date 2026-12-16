@@ -35,7 +35,7 @@ function IconTile({ children, tone = 'accent' }) {
 // Section heading on the page background, above a grouped card.
 function GroupLabel({ children }) {
   return (
-    <p className="px-1.5 text-[11px] font-bold uppercase tracking-[0.6px] text-ink-muted">
+    <p className="px-1.5 text-[13px] font-bold text-ink-muted">
       {children}
     </p>
   )
@@ -95,7 +95,7 @@ export default function ConsumerSettings() {
           <button
             onClick={() => navigate(-1)}
             aria-label={t('common.back')}
-            className="w-10 h-10 rounded-[14px] bg-glass backdrop-blur-xl border border-glass-border flex items-center justify-center text-ink shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="w-11 h-11 rounded-full bg-surface-elevated border border-glass-border flex items-center justify-center text-ink shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
           </button>
@@ -121,11 +121,7 @@ export default function ConsumerSettings() {
               className="w-full p-3.5 flex items-center gap-3.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <div
-                className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-base shrink-0"
-                style={{
-                  background: 'radial-gradient(circle at 35% 30%, #B9E5CB, #26B55F)',
-                  border: '2px solid rgba(255,255,255,0.6)',
-                }}
+                className="w-12 h-12 rounded-full flex items-center justify-center bg-primary-100 text-primary-800 font-bold text-base shrink-0"
                 aria-hidden="true"
               >
                 {initials}
@@ -150,7 +146,7 @@ export default function ConsumerSettings() {
                 (ADR-044) — dark mode is a washer-only opt-in. */}
 
             <Editable id="consumer.settings.section">
-              <section className="bg-glass border border-glass-border backdrop-blur-xl rounded-glass p-5 flex flex-col gap-3">
+              <section className="bg-glass border border-glass-border rounded-glass p-5 flex flex-col gap-3">
                 <div className="flex items-center gap-3">
                   <IconTile><Languages className="h-[18px] w-[18px]" /></IconTile>
                   <div className="flex-1 min-w-0">

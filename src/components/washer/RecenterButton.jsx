@@ -33,7 +33,7 @@ export default function RecenterButton({ drawerY, expandedH = 0, visible = true,
       data-testid="recenter-btn"
       onClick={onRecenter}
       aria-label={t('washer.dashboard.recenterMap')}
-      className="fixed z-20 flex items-center justify-center rounded-2xl bg-glass border border-glass-border backdrop-blur-xl shadow-lg transition-transform active:scale-90"
+      className="fixed z-20 flex items-center justify-center rounded-2xl bg-glass border border-glass-border shadow-lg transition-transform active:scale-90"
       style={{ bottom, left: '1rem', width: 44, height: 44, touchAction: 'manipulation' }}
     >
       <LocateFixed className="h-5 w-5 text-ink" />

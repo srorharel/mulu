@@ -17,7 +17,7 @@ export default function AgentShell() {
 
   return (
     <div data-layout="agent" className={`${isDark ? 'dark ' : ''}h-full bg-surface text-ink flex flex-col`}>
-      <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-edge bg-glass backdrop-blur-xl">
+      <header className="shrink-0 flex items-center justify-between px-4 py-3 border-b border-edge bg-glass">
         <span className="text-base font-bold text-ink">{t('agent.shell.title')}</span>
         <button
           onClick={handleSignOut}

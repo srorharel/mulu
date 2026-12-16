@@ -43,7 +43,7 @@ function IconTile({ children, tone = 'accent' }) {
 // Section heading on the page background, above a grouped card.
 function GroupLabel({ children }) {
   return (
-    <p className="px-1.5 text-[11px] font-bold uppercase tracking-[0.6px] text-ink-muted">
+    <p className="px-1.5 text-[13px] font-bold text-ink-muted">
       {children}
     </p>
   )
@@ -146,11 +146,7 @@ export default function Profile() {
             <motion.div variants={item}>
               <GlassCard className="p-4 flex items-center gap-3.5">
                 <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0"
-                  style={{
-                    background: 'radial-gradient(circle at 35% 30%, #B9E5CB, #26B55F)',
-                    border: '2px solid rgba(255,255,255,0.6)',
-                  }}
+                  className="w-14 h-14 rounded-full flex items-center justify-center bg-primary-100 text-primary-800 font-bold text-lg shrink-0"
                   aria-hidden="true"
                 >
                   {initials}
@@ -163,7 +159,7 @@ export default function Profile() {
                     <p className="text-xs text-ink-muted mt-0.5 truncate" dir="ltr">{user?.email}</p>
                   )}
                   {role && (
-                    <span className="inline-flex items-center mt-2 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.5px]
+                    <span className="inline-flex items-center mt-2 px-2.5 py-1 rounded-full text-[13px] font-bold 
                       bg-primary-50 text-primary-700 dark:bg-accent-muted dark:text-accent">
                       {t(`profile.roles.${role}`, { defaultValue: toTitleCase(role) })}
                     </span>

@@ -27,11 +27,11 @@ export function mapTiles(isDark, key = CARTO_KEY) {
   }
 }
 
-// Route polyline + accents: primary-500 pops on dark tiles but washes out on
-// pale light tiles — use primary-700 there for AA-ish contrast. Keep dashArray
+// Route polyline + accents: brand green (primary-500) pops on dark tiles but
+// washes out on pale light tiles — use primary-600 there for contrast. Keep dashArray
 // identical (handled at the call site).
 export function routeColor(isDark) {
-  return isDark ? '#7DD9A2' : '#26B55F'
+  return isDark ? '#2FC46C' : '#1DA85A'
 }
 
 // Class hook applied to the Leaflet container so marker CSS can adapt per theme.

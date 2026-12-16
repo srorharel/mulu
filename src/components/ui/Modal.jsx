@@ -21,7 +21,7 @@ export const MODAL_TONES = {
   default: { chip: 'bg-primary-100 dark:bg-accent-muted', icon: 'text-primary-700 dark:text-accent' },
   danger:  { chip: 'bg-danger-50 dark:bg-danger-500/15',  icon: 'text-danger-600 dark:text-danger-400' },
   warning: { chip: 'bg-warning-50 dark:bg-warning-500/15', icon: 'text-warning-600 dark:text-warning-500' },
-  brand:   { chip: 'bg-accent-muted',                      icon: 'text-accent' },
+  brand:   { chip: 'bg-accent-muted',                      icon: 'text-primary-800 dark:text-accent' },
 }
 
 export default function Modal({
@@ -118,14 +118,14 @@ export default function Modal({
 
 // Shared button styles for modal footers — keeps every "little window" consistent.
 const MODAL_BTN_BASE =
-  'w-full h-[50px] rounded-2xl font-bold text-[15px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
+  'w-full h-[52px] rounded-full font-bold text-[15px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed'
 
 export const modalBtn = {
   base: MODAL_BTN_BASE,
   // Neutral secondary (cancel / skip) — reads as a real button in both themes.
-  neutral: `${MODAL_BTN_BASE} bg-neutral-100 text-ink hover:bg-neutral-200 dark:bg-white/[0.06] dark:text-ink dark:hover:bg-white/[0.1]`,
-  // Primary affirmative — brand-green CTA (matches the app's main CTA gradient).
-  primary: `${MODAL_BTN_BASE} text-white bg-gradient-to-b from-primary-500 to-primary-700 active:from-primary-600 active:to-primary-700`,
+  neutral: `${MODAL_BTN_BASE} bg-black/[0.05] text-ink hover:bg-black/[0.08] dark:bg-white/[0.06] dark:text-ink dark:hover:bg-white/[0.1]`,
+  // Primary affirmative — brand-green fill with ink text (7.8:1; white on green fails).
+  primary: `${MODAL_BTN_BASE} text-onbrand bg-primary-500 hover:bg-primary-600 active:bg-primary-600`,
   // Destructive confirm — solid danger with AA-contrast white text.
   danger: `${MODAL_BTN_BASE} bg-danger-600 text-white hover:bg-danger-500 active:bg-danger-600`,
 }

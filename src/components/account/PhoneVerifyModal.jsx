@@ -93,7 +93,7 @@ export default function PhoneVerifyModal() {
       >
         <div className="px-6 pt-6 pb-3 shrink-0 flex flex-col items-center text-center">
           <div className="w-12 h-12 rounded-full bg-primary-50 dark:bg-accent-muted flex items-center justify-center mb-3">
-            <ShieldCheck className="h-6 w-6 text-primary-600 dark:text-accent" />
+            <ShieldCheck className="h-6 w-6 text-primary-700 dark:text-accent" />
           </div>
           <p className="text-[18px] font-bold text-ink leading-tight">{t('phoneVerify.title')}</p>
           <p className="text-sm text-ink-muted mt-1">

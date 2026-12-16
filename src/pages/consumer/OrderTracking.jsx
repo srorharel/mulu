@@ -57,7 +57,7 @@ function getWasherInitials(profile) {
   return 'W'
 }
 
-// ── 5-step horizontal progress dots ──────────────────────────────────────────
+// ── 5-step horizontal progress tracker ───────────────────────────────────────
 function TrackingDots({ status, t }) {
   const steps = [
     { id: 'requested', label: t('consumer.tracking.step.requested') },
@@ -69,26 +69,26 @@ function TrackingDots({ status, t }) {
   const currentStep = STATUS_TO_STEP[status] ?? 0
 
   return (
-    <div className="flex items-center gap-1.5 px-1">
+    <div className="flex items-start">
       {steps.map((step, i) => {
-        const done   = i < currentStep
-        const active = i === currentStep
+        const done   = i < currentStep || status === 'completed'
+        const active = i === currentStep && status !== 'completed'
         return (
           <Fragment key={step.id}>
-            <div className="flex flex-col items-center gap-1 flex-1 min-w-0">
-              <div className={`w-4 h-4 rounded-full flex items-center justify-center shrink-0 ${
-                done   ? 'bg-primary-600' :
-                active ? 'bg-primary-600 ring-[3px] ring-primary-200' :
-                         'bg-edge'
+            <div className="flex flex-col items-center gap-1.5 w-12 shrink-0">
+              <div className={`w-[18px] h-[18px] rounded-full flex items-center justify-center shrink-0 ${
+                done   ? 'bg-primary-500 text-onbrand' :
+                active ? 'bg-surface-elevated border-[5px] border-primary-500 ring-4 ring-primary-500/20' :
+                         'bg-surface-elevated border-2 border-edge'
               }`}>
-                {done && <Check className="h-[9px] w-[9px] text-white" strokeWidth={4} />}
+                {done && <Check className="h-[11px] w-[11px]" strokeWidth={3.5} />}
               </div>
-              <p className={`text-[9.5px] leading-tight text-center ${
-                active ? 'font-bold text-ink' : 'font-medium text-ink-muted'
+              <p className={`text-[12px] leading-tight text-center ${
+                active ? 'font-bold text-ink' : 'font-medium text-ink-subtle'
               }`}>{step.label}</p>
             </div>
             {i < steps.length - 1 && (
-              <div className={`flex-[0.3] h-0.5 rounded-full mb-4 shrink-0 ${done ? 'bg-primary-500' : 'bg-edge'}`} />
+              <div className={`flex-1 h-[3px] rounded-full mt-[7.5px] -mx-3 ${done ? 'bg-primary-500' : 'bg-edge'}`} />
             )}
           </Fragment>
         )
@@ -105,15 +105,12 @@ function WasherCard({ profile, orderId, onMessage, openingMessage, onOrderChat, 
   const { startCall } = useCall()
 
   return (
-    <div className="flex items-center gap-3 p-3 bg-primary-50 dark:bg-accent-muted rounded-glass-sm">
-      <div
-        className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shrink-0 border-2 border-white shadow-sm"
-        style={{ background: 'linear-gradient(135deg, #9CDEB6, #26B55F)' }}
-      >
+    <div className="flex items-center gap-3 p-3 bg-surface rounded-[22px]">
+      <div className="w-[50px] h-[50px] rounded-full flex items-center justify-center bg-primary-100 text-primary-800 font-bold text-[17px] shrink-0">
         {initials}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-[15px] font-bold text-ink truncate">{name}</p>
+        <p className="text-[16px] font-semibold text-ink truncate">{name}</p>
       </div>
       <div className="flex gap-2 shrink-0">
         {/* Support chat: consumer → agent */}
@@ -121,7 +118,7 @@ function WasherCard({ profile, orderId, onMessage, openingMessage, onOrderChat, 
           onClick={onMessage}
           disabled={openingMessage}
           aria-label={t('consumer.tracking.washer.message')}
-          className="w-10 h-10 rounded-[12px] bg-white dark:bg-surface-elevated flex items-center justify-center text-primary-800 shadow-sm"
+          className="w-11 h-11 rounded-full bg-surface-elevated border border-edge flex items-center justify-center text-ink"
         >
           <MessageCircle className="h-[18px] w-[18px]" />
         </button>
@@ -130,11 +127,11 @@ function WasherCard({ profile, orderId, onMessage, openingMessage, onOrderChat, 
           onClick={onOrderChat}
           disabled={chatDisabled}
           aria-label={t('consumer.tracking.washer.chatWasher')}
-          className={`relative w-10 h-10 rounded-[12px] bg-white flex items-center justify-center text-primary-800 shadow-sm transition-opacity ${chatDisabled ? 'opacity-40' : ''}`}
+          className={`relative w-11 h-11 rounded-full bg-surface-elevated border border-edge flex items-center justify-center text-ink transition-opacity ${chatDisabled ? 'opacity-40' : ''}`}
         >
           <MessageSquare className="h-[18px] w-[18px]" />
           {unreadCount > 0 && !chatDisabled && (
-            <span className="absolute top-0.5 end-0.5 w-2.5 h-2.5 rounded-full bg-danger-500 shrink-0" />
+            <span className="absolute top-0 end-0 w-3 h-3 rounded-full bg-danger-500 border-2 border-surface-elevated shrink-0" />
           )}
         </button>
         {/* Call washer. With in-app calls ON: a masked WebRTC call (no real
@@ -145,7 +142,7 @@ function WasherCard({ profile, orderId, onMessage, openingMessage, onOrderChat, 
               onClick={() => startCall({ peerId: profile.id, peerName: name, orderId })}
               disabled={chatDisabled}
               aria-label={t('call.callWasher')}
-              className={`w-10 h-10 rounded-[12px] bg-white flex items-center justify-center text-primary-800 shadow-sm transition-opacity ${chatDisabled ? 'opacity-40' : ''}`}
+              className={`w-11 h-11 rounded-full bg-primary-500 flex items-center justify-center text-onbrand transition-opacity ${chatDisabled ? 'opacity-40' : ''}`}
             >
               <Phone className="h-[18px] w-[18px]" />
             </button>
@@ -154,7 +151,7 @@ function WasherCard({ profile, orderId, onMessage, openingMessage, onOrderChat, 
           <a
             href={chatDisabled ? undefined : `tel:${washerPhone}`}
             aria-label={t('consumer.tracking.washer.callWasher')}
-            className={`w-10 h-10 rounded-[12px] bg-white flex items-center justify-center text-primary-800 shadow-sm transition-opacity ${chatDisabled ? 'opacity-40 pointer-events-none' : ''}`}
+            className={`w-11 h-11 rounded-full bg-primary-500 flex items-center justify-center text-onbrand transition-opacity ${chatDisabled ? 'opacity-40 pointer-events-none' : ''}`}
           >
             <Phone className="h-[18px] w-[18px]" />
           </a>
@@ -166,8 +163,8 @@ function WasherCard({ profile, orderId, onMessage, openingMessage, onOrderChat, 
 
 function CheckBadge() {
   return (
-    <div className="w-[22px] h-[22px] rounded-full bg-primary-500 flex items-center justify-center shadow-[0_1px_3px_rgba(38,181,95,0.4)] shrink-0">
-      <Check className="h-[11px] w-[11px] text-white" strokeWidth={3.5} />
+    <div className="w-[22px] h-[22px] rounded-full bg-primary-500 text-onbrand flex items-center justify-center shrink-0">
+      <Check className="h-[12px] w-[12px]" strokeWidth={3.5} />
     </div>
   )
 }
@@ -323,26 +320,24 @@ export default function OrderTracking() {
           <button
             onClick={() => navigate(-1)}
             aria-label={t('consumer.tracking.back')}
-            className="w-10 h-10 rounded-[14px] bg-white/85 backdrop-blur-[14px] flex items-center justify-center shadow-sm text-primary-800"
+            className="w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-float text-onbrand"
           >
             <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
           </button>
 
           {isActive && (
-            <div className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/85 backdrop-blur-[14px] shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-600 shadow-[0_0_0_3px_rgba(71,209,127,0.25)]" />
-              <span className="text-[12px] font-bold text-primary-800">{t('consumer.tracking.live')}</span>
+            <div className="flex items-center gap-2 h-9 px-3.5 rounded-full bg-white shadow-float">
+              <span className="w-2 h-2 rounded-full bg-primary-500 shadow-[0_0_0_3px_rgba(47,196,108,0.25)]" />
+              <span className="text-[14px] font-bold text-primary-800">{t('consumer.tracking.live')}</span>
             </div>
           )}
         </div>
 
         {isActive && (
           <div className="absolute left-1/2 -translate-x-1/2 z-20" style={{ top: 72 }}>
-            <div className={`flex items-center gap-2 px-4 py-2.5 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.10),0_0_0_1px_rgba(0,0,0,0.04)] ${
-              order.status === 'arrived' ? 'bg-primary-50 dark:bg-accent-muted' : 'bg-white dark:bg-surface-elevated'
-            }`}>
-              <span className={`w-2 h-2 rounded-full shrink-0 ${order.status === 'arrived' ? 'bg-primary-700' : 'bg-primary-500'}`} />
-              <p className={`text-[14px] font-bold tracking-[-0.2px] ${order.status === 'arrived' ? 'text-primary-700' : 'text-ink'}`}>
+            <div className="flex items-center gap-2 h-10 px-4 rounded-full bg-onbrand shadow-float-dark">
+              <span className="w-2 h-2 rounded-full shrink-0 bg-primary-500" />
+              <p className="text-[14px] font-bold tracking-[-0.2px] text-white whitespace-nowrap">
                 {t(`consumer.tracking.eta_pill.${order.status}`, t('consumer.tracking.eta_pill.accepted'))}
               </p>
             </div>
@@ -351,42 +346,48 @@ export default function OrderTracking() {
       </div>
 
       {/* ── Bottom sheet ─────────────────────────────────────────────────── */}
-      <div className="flex-1 min-h-0 overflow-y-auto bg-surface-elevated rounded-t-[28px] shadow-[0_-8px_30px_rgba(0,0,0,0.12)] -mt-7 relative z-10">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-surface-elevated rounded-t-[32px] shadow-[0_-10px_30px_rgba(15,26,20,0.12)] -mt-8 relative z-10">
         <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-edge" />
+          <div className="w-10 h-[5px] rounded-full bg-[#D5DDD8]" />
         </div>
 
-        <div className="px-4 pb-8 flex flex-col gap-4">
-          {/* Status heading */}
-          <Editable id="consumer.tracking.statusCard">
-          <div className="pt-1">
-            <p className="text-[12px] font-semibold text-primary-700 uppercase tracking-[0.3px] leading-none">
-              {heading}
-            </p>
-            {subtitle ? (
-              <p className="text-[20px] font-extrabold text-ink tracking-[-0.4px] mt-1 leading-tight">
-                {subtitle}
-              </p>
-            ) : null}
-          </div>
-          </Editable>
-
-          {/* Live washer ETA — straight-line/avg-speed estimate (v1). */}
-          {ETA_STATUSES.has(order.status) && (locationStale || etaMin != null) && (
-            <div className="flex items-center gap-1.5 self-start px-3 py-1.5 rounded-full bg-primary-50 dark:bg-accent-muted border border-primary-200/60 dark:border-accent/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-500 shrink-0" />
-              <span className="text-[13px] font-bold text-primary-700 dark:text-accent">
-                {locationStale
-                  ? t('consumer.tracking.locating')
-                  : t('consumer.tracking.etaAway', { min: etaMin })}
-              </span>
+        <div className="px-[18px] pt-1 flex flex-col gap-4" style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom, 0px))' }}>
+          {/* Status heading + live ETA tile (straight-line/avg-speed estimate, v1) */}
+          <div className="flex items-center gap-3.5 pt-1">
+            <Editable id="consumer.tracking.statusCard">
+            <div className="flex-1 min-w-0">
+              <h1 className="text-[24px] font-extrabold text-ink tracking-[-0.5px] leading-tight">
+                {heading}
+              </h1>
+              {subtitle ? (
+                <p className="text-[15px] text-ink-muted mt-1 leading-snug">
+                  {subtitle}
+                </p>
+              ) : null}
             </div>
-          )}
+            </Editable>
+            {ETA_STATUSES.has(order.status) && (locationStale || etaMin != null) && (
+              locationStale ? (
+                <span className="shrink-0 max-w-[120px] px-3 py-2 rounded-2xl bg-primary-50 text-[13px] font-semibold text-primary-800 text-center leading-tight">
+                  {t('consumer.tracking.locating')}
+                </span>
+              ) : (
+                <div
+                  className="w-[76px] h-[76px] shrink-0 rounded-[22px] bg-primary-50 flex flex-col items-center justify-center"
+                  aria-label={t('consumer.tracking.etaAway', { min: etaMin })}
+                >
+                  <span className="text-[11px] font-medium text-primary-800 leading-none">{t('consumer.tracking.eta.arrivingIn')}</span>
+                  <span className="text-[28px] font-extrabold text-primary-800 leading-none mt-1 tabular-nums">{etaMin}</span>
+                  <span className="text-[12px] font-semibold text-primary-800 leading-none mt-0.5">{t('consumer.tracking.eta.minUnit')}</span>
+                </div>
+              )
+            )}
+          </div>
 
           {order.is_underground_parking && (
-            <div className="flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full bg-primary-50 dark:bg-accent-muted border border-primary-200/60 dark:border-accent/30">
-              <ParkingSquare className="h-3.5 w-3.5 text-primary-700 dark:text-accent shrink-0" />
-              <span className="text-[11px] font-bold text-primary-700 dark:text-accent">{t('consumer.tracking.underground')}</span>
+            <div className="flex items-center gap-1.5 self-start h-7 px-3 rounded-full bg-primary-50 dark:bg-accent-muted">
+              <ParkingSquare className="h-3.5 w-3.5 text-primary-800 dark:text-accent shrink-0" />
+              <span className="text-[12px] font-bold text-primary-800 dark:text-accent">{t('consumer.tracking.underground')}</span>
             </div>
           )}
 
@@ -394,21 +395,21 @@ export default function OrderTracking() {
 
           {(order.car_plate || order.car_make) && (
             <div
-              className="rounded-glass p-3.5 bg-white dark:bg-surface-elevated border border-edge"
+              className="rounded-[20px] p-3.5 bg-surface-elevated border border-edge"
               data-testid="vehicle-card"
             >
               <div className="flex items-center gap-3 justify-between">
                 {/* RTL leading: badge + label */}
                 <div className="flex items-center gap-2 shrink-0">
                   <CheckBadge />
-                  <span className="text-primary-500 text-sm font-medium whitespace-nowrap">
+                  <span className="text-ink-muted text-[13px] font-medium whitespace-nowrap">
                     {t('order.vehicle')}
                   </span>
                 </div>
 
                 {/* Middle: horizontal details, single string, allowed to truncate */}
                 <div className="flex-1 min-w-0 text-end">
-                  <p className="truncate text-ink font-semibold tabular-nums">
+                  <p className="truncate text-ink text-[15px] font-semibold tabular-nums">
                     {[order.car_make, order.car_model, order.car_year, order.car_color, categoryLabel]
                       .filter(Boolean)
                       .join(' · ')}
@@ -417,7 +418,7 @@ export default function OrderTracking() {
 
                 {/* LTR leading: plate, vertically centered with row */}
                 <div className="shrink-0" dir="ltr">
-                  <IsraeliPlate number={formatPlate(order.car_plate)} />
+                  <IsraeliPlate size="sm" number={formatPlate(order.car_plate)} />
                 </div>
               </div>
             </div>
@@ -438,20 +439,20 @@ export default function OrderTracking() {
 
           {/* Pending approval — awaiting verification banner */}
           {order.status === 'pending_approval' && (
-            <div className="rounded-glass p-5 text-center bg-primary-50/50 dark:bg-accent-muted/50 border border-primary-200/50">
-              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-primary-500/10 flex items-center justify-center">
+            <div className="rounded-[22px] p-5 text-center bg-primary-50 dark:bg-accent-muted">
+              <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-surface-elevated flex items-center justify-center">
                 <div className="h-5 w-5 animate-spin rounded-full border-[2.5px] border-primary-500 border-t-transparent" />
               </div>
-              <p className="text-[15px] font-bold text-ink">{t('consumer.tracking.pendingApproval.title')}</p>
+              <p className="text-[16px] font-bold text-ink">{t('consumer.tracking.pendingApproval.title')}</p>
               <p className="text-sm text-ink-muted mt-1.5 max-w-xs mx-auto">{t('consumer.tracking.pendingApproval.body')}</p>
-              <p className="text-xs text-ink-muted/70 mt-3">{t('consumer.tracking.pendingApproval.helper')}</p>
+              <p className="text-[13px] text-ink-subtle mt-3">{t('consumer.tracking.pendingApproval.helper')}</p>
             </div>
           )}
 
           {/* Completed banner */}
           {order.status === 'completed' && (
-            <div className="rounded-glass p-4 text-center bg-primary-50 dark:bg-accent-muted border border-primary-200">
-              <p className="font-semibold text-primary-700">{t('consumer.tracking.completed')}</p>
+            <div className="rounded-[22px] p-4 text-center bg-primary-500">
+              <p className="text-[17px] font-bold text-onbrand">{t('consumer.tracking.completed')}</p>
             </div>
           )}
 
@@ -479,8 +480,8 @@ export default function OrderTracking() {
 
           {/* Cancelled banner */}
           {order.status === 'cancelled' && (
-            <div className="rounded-glass p-4 text-center bg-danger-50 border border-danger-200">
-              <p className="font-semibold text-danger-600">{t('consumer.tracking.cancelled')}</p>
+            <div className="rounded-[22px] p-4 text-center bg-danger-50">
+              <p className="font-bold text-danger-600">{t('consumer.tracking.cancelled')}</p>
               {order.cancellation_reason && (
                 <p className="text-sm text-ink-muted mt-1">{order.cancellation_reason}</p>
               )}
@@ -488,7 +489,7 @@ export default function OrderTracking() {
           )}
 
           {displayAddress && (
-            <p className="text-[12px] text-ink-muted text-center px-4 leading-snug">
+            <p className="text-[13px] text-ink-muted text-center px-4 leading-snug">
               {displayAddress}
             </p>
           )}
@@ -498,7 +499,7 @@ export default function OrderTracking() {
             {!TERMINAL_STATUSES.has(order.status) && (
               <button
                 onClick={() => navigate('/book')}
-                className="w-full rounded-glass py-3 text-[14px] font-bold text-primary-700 dark:text-accent bg-primary-50 dark:bg-accent-muted border border-primary-200/60 dark:border-accent/30 active:scale-[0.99] transition"
+                className="btn-soft w-full h-[50px] active:scale-[0.99]"
               >
                 {t('consumer.tracking.anotherCar')}
               </button>
@@ -508,7 +509,7 @@ export default function OrderTracking() {
                 <button
                   onClick={() => setCancelConfirmOpen(true)}
                   disabled={cancelling}
-                  className="text-[13px] font-semibold text-danger-500 disabled:opacity-50 text-start"
+                  className="min-h-[44px] text-[15px] font-semibold text-danger-600 disabled:opacity-50 text-start"
                 >
                   {cancelling ? t('consumer.tracking.cancelling') : t('consumer.tracking.cancelOrder')}
                 </button>
@@ -516,10 +517,10 @@ export default function OrderTracking() {
                 <div />
               )}
               <div className="text-end">
-                <p className="text-[11px] text-ink-muted font-medium">{t('consumer.tracking.total')}</p>
-                <p className="text-[16px] font-extrabold text-ink tracking-[-0.3px]">₪{order.total_price}</p>
+                <p className="text-[12px] text-ink-subtle font-medium">{t('consumer.tracking.total')}</p>
+                <p dir="ltr" className="text-[18px] font-extrabold text-ink tracking-[-0.3px] tabular-nums">₪{order.total_price}</p>
                 {Number(order.discount_amount) > 0 && (
-                  <p className="text-[11px] font-semibold text-primary-600 dark:text-accent">
+                  <p className="text-[12px] font-semibold text-primary-700 dark:text-accent">
                     {t('consumer.tracking.firstWashDiscount', {
                       percent: order.discount_percent,
                       amount:  Number(order.discount_amount),

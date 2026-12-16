@@ -42,8 +42,8 @@ describe('WorkerMap — washer→job route line', () => {
     )
     const route = screen.getByTestId('route')
     expect(route).toBeInTheDocument()
-    // routeColor(isDark=false) === primary-700 green (DESIGN.md route polyline token)
-    expect(route.getAttribute('data-color')).toBe('#26B55F')
+    // routeColor(isDark=false) === primary-600 green (DESIGN.md route polyline token)
+    expect(route.getAttribute('data-color')).toBe('#1DA85A')
   })
 
   it('draws no route polyline without an active job', () => {

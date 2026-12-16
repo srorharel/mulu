@@ -31,7 +31,7 @@ export default function CheckoutReturn() {
 
   return (
     <div className="min-h-[100dvh] flex items-center justify-center gap-2 text-ink-muted">
-      <Loader2 className="h-6 w-6 animate-spin text-primary-500" />
+      <Loader2 className="h-6 w-6 animate-spin text-primary-700" />
       <span className="text-sm">{t('consumer.checkout.finalizing')}</span>
     </div>
   )

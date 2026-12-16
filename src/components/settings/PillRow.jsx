@@ -19,7 +19,7 @@ export default function PillRow({ groupId, options, value, onChange }) {
                 transition={SPRING}
               />
             )}
-            <span className={`relative z-10 ${value === opt.value ? 'text-accent' : 'text-ink-muted'}`}>
+            <span className={`relative z-10 ${value === opt.value ? 'text-primary-700 dark:text-accent' : 'text-ink-muted'}`}>
               {opt.label}
             </span>
           </button>

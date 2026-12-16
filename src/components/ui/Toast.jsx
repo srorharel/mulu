@@ -26,7 +26,10 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none">
+      <div
+        className="fixed left-1/2 z-50 flex -translate-x-1/2 flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none"
+        style={{ bottom: 'max(5rem, calc(var(--nav-height, 84px) + 12px))' }}
+      >
         <LayoutGroup>
           <AnimatePresence initial={false}>
             {toasts.map(t => (
@@ -37,11 +40,11 @@ export function ToastProvider({ children }) {
                 animate={{ opacity: 1, y: 0,  scale: 1    }}
                 exit={{    opacity: 0, y: -8,  scale: 0.95 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="pointer-events-auto flex items-start gap-3 rounded-xl bg-white p-3 shadow-lg border border-neutral-100 dark:bg-surface-elevated dark:border-edge dark:shadow-[0_8px_24px_-8px_rgba(255,255,255,0.08)]"
+                className="pointer-events-auto flex items-start gap-3 rounded-2xl bg-surface-elevated px-4 py-3 shadow-float border border-edge dark:shadow-[0_8px_24px_-8px_rgba(255,255,255,0.08)]"
               >
                 {ICONS[t.type]}
-                <p className="flex-1 text-sm text-neutral-800 dark:text-ink">{t.message}</p>
-                <button onClick={() => dismiss(t.id)} className="text-neutral-400 hover:text-neutral-600 dark:text-ink-muted dark:hover:text-ink">
+                <p className="flex-1 text-[14px] text-ink">{t.message}</p>
+                <button onClick={() => dismiss(t.id)} className="text-ink-subtle hover:text-ink">
                   <X className="h-4 w-4" />
                 </button>
               </motion.div>

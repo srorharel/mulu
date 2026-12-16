@@ -140,7 +140,7 @@ export default function MessageComposer({ onSend, onTyping, disabled }) {
         <button
           onClick={handleSend}
           disabled={!canSend}
-          className="shrink-0 rounded-xl p-2 bg-accent text-white disabled:opacity-40 transition-opacity hover:bg-accent/80"
+          className="shrink-0 rounded-full p-2.5 bg-primary-500 text-onbrand disabled:opacity-40 transition-opacity hover:bg-primary-600"
           style={{ minHeight: 44, minWidth: 44 }}
           aria-label={t('support.send')}
         >
