@@ -75,7 +75,7 @@
   background: #0F1A14;        /* ink */
   color: #ffffff;
   border: 2px solid #ffffff;
-  font: 700 13px/1 'Rubik Variable', Rubik, system-ui, sans-serif;
+  font: 700 13px/1 'Heebo Variable', Heebo, system-ui, sans-serif;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(15, 26, 20, 0.3);
 }

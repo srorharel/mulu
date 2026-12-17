@@ -2,7 +2,7 @@
 
 Single source of truth for all visual and UX decisions in MULU. Every UI change must conform to this document. If a design request conflicts with a rule here, surface the conflict rather than silently complying — see §17.
 
-> **MULU Fresh (Dec 2026).** The app was restyled from "glass over a green mesh" to a flat, high-contrast system: **Rubik** type (Hebrew + Latin), a **green / ink / white** palette (brand-green fills always carry **ink** text), a flat `#F2F5F3` canvas with solid white cards, a **floating ink tab bar**, and pill buttons. Approved by the owner from a design-canvas preview before implementation. The sections below reflect it.
+> **MULU Fresh (Dec 2026).** The app was restyled from "glass over a green mesh" to a flat, high-contrast system: **Heebo** type (Hebrew + Latin), a **green / ink / white** palette (brand-green fills always carry **ink** text), a flat `#F2F5F3` canvas with solid white cards, a **floating ink tab bar**, and pill buttons. Approved by the owner from a design-canvas preview before implementation. The sections below reflect it.
 
 ---
 
@@ -145,10 +145,10 @@ All of `warning-200`, `warning-700`, `warning-800`, `danger-400` are defined in 
 
 ## 4. Typography
 
-**Font:** Rubik, **bundled** with the app as a variable font (`@fontsource-variable/rubik`, imported in `src/main.jsx`; family name `Rubik Variable`, weights 300–900; we use 400–800). The woff2 files ship in the build, split by `unicode-range`, so a Hebrew screen loads only the Hebrew + Latin subsets and the font works offline. No Google Fonts request.
-Stack: `['"Rubik Variable"', 'Rubik', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']`
+**Font:** Heebo, **bundled** with the app as a variable font (`@fontsource-variable/heebo`, imported in `src/main.jsx`; family name `Heebo Variable`, weights 100–900; we use 400–800). The woff2 files ship in the build, split by `unicode-range`, so a Hebrew screen loads only the Hebrew + Latin subsets and the font works offline. No Google Fonts request.
+Stack: `['"Heebo Variable"', 'Heebo', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif']`
 
-**Why Rubik:** the previous font, Inter, has **no Hebrew glyphs**, so every Hebrew string silently fell back to the device's system font (different on Android and iOS). Rubik covers Hebrew and Latin in one family, and its rounded terminals match the MULU logo. One family per screen.
+**Why Heebo:** the original font, Inter, has **no Hebrew glyphs**, so every Hebrew string silently fell back to the device's system font (different on Android and iOS). The first fix used Rubik, but its rounded regular weight read soft and uneven in body text on device (owner feedback, Dec 2026). Heebo (the Hebrew companion to Roboto) is crisp and neutral at every size, covers Hebrew and Latin in one family, and is the de-facto Israeli app UI font. One family per screen.
 
 ### Size scale
 

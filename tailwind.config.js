@@ -76,10 +76,11 @@ export default {
         },
       },
       fontFamily: {
-        // Rubik covers Hebrew AND Latin (Inter has no Hebrew glyphs, so every
-        // Hebrew string used to fall back to a system font).
-        // Bundled as 'Rubik Variable' (@fontsource-variable/rubik, see main.jsx).
-        sans: ['"Rubik Variable"', 'Rubik', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        // Heebo covers Hebrew AND Latin (Inter has no Hebrew glyphs, so every
+        // Hebrew string used to fall back to a system font). Chosen over Rubik,
+        // whose rounded regular weight read soft/uneven in body text.
+        // Bundled as 'Heebo Variable' (@fontsource-variable/heebo, see main.jsx).
+        sans: ['"Heebo Variable"', 'Heebo', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
       },
       borderRadius: {
         'glass':    '24px',

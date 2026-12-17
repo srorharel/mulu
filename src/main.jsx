@@ -1,10 +1,10 @@
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import i18n from './i18n/index.js'
-// Rubik is BUNDLED (woff2 files ship in the build, split by unicode-range so a
+// Heebo is BUNDLED (woff2 files ship in the build, split by unicode-range so a
 // Hebrew screen only loads the Hebrew + Latin subsets). No Google Fonts request:
 // the font renders offline, e.g. a washer reopening the app underground.
-import '@fontsource-variable/rubik'
+import '@fontsource-variable/heebo'
 import './index.css'
 
 document.documentElement.dir = i18n.language === 'he' ? 'rtl' : 'ltr'
