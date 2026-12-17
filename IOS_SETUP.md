@@ -29,7 +29,7 @@ The `ios/` target is already scaffolded and committed. Web assets (`ios/App/App/
 2. **Environment variables → group `mulu_env`** (required — `.env` is gitignored, so the cloud build can't see it): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (Secret), `VITE_ENABLE_INAPP_CALLS=true`, `VITE_ENABLE_PAYMENTS=false` — same values as your local `.env`. The workflow's first step fails the build if they're missing, rather than shipping an app with no backend.
 3. **Code signing identities:** create an **Apple Distribution certificate** and an **App Store provisioning profile** for `com.muluwash.app`, so `ios_signing` / `xcode-project use-profiles` find a match (otherwise: "No matching profiles found").
 4. Connect the repo, pick the `ios-release` workflow, and run it. **Codemagic builds from GitHub `main`** — push local changes first.
-5. Successful builds upload to **TestFlight** (`submit_to_testflight: true`). Install via the TestFlight app to test on a real iPhone (your no-Mac test path).
+5. Successful builds upload to **TestFlight** and reach the internal group ("MULU team"). Install via the TestFlight app to test on a real iPhone (your no-Mac test path). `submit_to_testflight` is **`false`** (Dec 2026): `true` additionally submits each build to Apple's **beta review**, which is needed only for **external** testers. TestFlight Test Information is already filled in (contact, feedback email, notes); the demo-account password still has to be typed in App Store Connect before turning it back on.
 
 For Android in the same file (`android-release`): upload your upload keystore under **Code signing identities → Android keystores** with reference name **`mulu_keystore`**.
 

@@ -82,7 +82,11 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true   # uploads each build to TestFlight for testing
+        # Every build still uploads to App Store Connect and reaches the internal
+        # TestFlight group ("MULU team"). `true` would ALSO submit it to Apple's
+        # beta review (needed only for external testers); off until the owner
+        # decides to open external testing.
+        submit_to_testflight: false
 
   # ───────────────────────── Android → Play (signed AAB) ─────────────────────
   android-release:
