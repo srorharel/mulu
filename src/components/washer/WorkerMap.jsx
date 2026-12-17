@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import './WasherMarker.css'
+import { washerLiveIcon } from '../map/washerLiveIcon.js'
 import { useTheme } from '../../hooks/useTheme.js'
 import { mapTiles, routeColor, mapThemeClass } from '../../lib/mapTheme.js'
 
@@ -97,12 +98,9 @@ function useOsrmRoute(washerPosition, activeJob) {
 
 // ── Pre-built icons (created once, outside render cycle) ─────────────────────
 
-const washerIcon = L.divIcon({
-  html:       '<div class="washer-dot"><div class="washer-dot__core"></div><div class="washer-dot__ring"></div></div>',
-  iconSize:   [24, 24],
-  iconAnchor: [12, 12],
-  className:  'washer-marker-icon',
-})
+// The washer's own position: the animated MULU washer pin (same as the
+// customer's tracking map). `washer-marker-icon` adds the 1s GPS glide.
+const washerIcon = washerLiveIcon('washer-marker-icon')
 
 const jobPinIcon = L.divIcon({
   html:       '<div class="job-pin-dot"></div>',
@@ -137,9 +135,12 @@ function WasherMarkerLayer({ position }) {
   useEffect(() => {
     if (!position || !validCoord(position.lat, position.lng)) return
     if (!markerRef.current) {
+      // Below the job pins: the pin art is 72×92, so a nearby job's payout
+      // pill must draw over it, never hide behind it. Non-interactive, so
+      // taps pass through to the pins either way.
       markerRef.current = L.marker([position.lat, position.lng], {
         icon: washerIcon,
-        zIndexOffset: 1000,
+        zIndexOffset: -1000,
         interactive: false,
       }).addTo(map)
     } else {
@@ -179,7 +180,8 @@ function AutoFitLayer({ washerPosition, activeJob }) {
       [washerPosition.lat, washerPosition.lng],
       [activeJob.lat,      activeJob.lng],
     )
-    map.fitBounds(bounds, { padding: [80, 80], animate: true, duration: 0.8 })
+    // The washer pin stands ~92px tall above its tip → extra top room.
+    map.fitBounds(bounds, { paddingTopLeft: [80, 110], paddingBottomRight: [80, 80], animate: true, duration: 0.8 })
   }, [activeJob?.lat, activeJob?.lng, washerPosition?.lat, washerPosition?.lng]) // eslint-disable-line
 
   return null

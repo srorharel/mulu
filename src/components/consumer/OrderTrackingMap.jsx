@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import { useTheme } from '../../hooks/useTheme.js'
 import { mapTiles, routeColor, mapThemeClass } from '../../lib/mapTheme.js'
 import { lerpLatLng } from '../../lib/geo.js'
-import { WASHER_LIVE_ICON } from './washerLiveIcon.js'
+import { washerLiveIcon } from '../map/washerLiveIcon.js'
 
 const DEFAULT_CENTER = [31.7683, 35.2137] // Jerusalem fallback
 const JOB_ZOOM       = 15
@@ -20,6 +20,9 @@ function validCoord(lat, lng) {
 }
 
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
+
+// Animated MULU washer pin (shared with the washer's own map).
+const WASHER_ICON = washerLiveIcon()
 
 // Concentric-ring destination pin — mirrors the old static-SVG destination marker.
 const JOB_PIN_ICON = L.divIcon({
@@ -72,7 +75,7 @@ function WasherTweenLayer({ washerLocation, jobLat, jobLng, isDark }) {
     function draw(p) {
       if (!markerRef.current) {
         markerRef.current = L.marker([p.lat, p.lng], {
-          icon: WASHER_LIVE_ICON, zIndexOffset: 1000, interactive: false,
+          icon: WASHER_ICON, zIndexOffset: 1000, interactive: false,
         }).addTo(map)
       } else {
         markerRef.current.setLatLng([p.lat, p.lng])

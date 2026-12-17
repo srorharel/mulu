@@ -1,7 +1,7 @@
-/* ── Live washer marker (consumer tracking map) ──────────────────────────────
+/* ── Live washer marker (consumer tracking map + washer's own map) ──────────
    The MULU washer-pin artwork (src/assets/washer-pin.webp, 216×276 @3x),
    shown at 72×92 and anchored on the pin tip (34, 90) = the washer's GPS point.
-   Leaflet positions the outer .order-washer-marker with transform, so every
+   Leaflet positions the outer .washer-live-icon with transform, so every
    animation lives on inner elements. Only transform/opacity animate
    (compositor-only, cheap on Android WebView). The motion:
      · the pin bobs + softly squashes on "landing", and sways about its tip
@@ -10,7 +10,7 @@
      · drops fall from the pressure-washer spray
    Everything stops under prefers-reduced-motion.
    ──────────────────────────────────────────────────────────────────────── */
-.order-washer-marker {
+.washer-live-icon {
   background: none !important;
   border: none !important;
 }
@@ -98,6 +98,12 @@
 .washer-live__drop--1 { top: 27px; }
 .washer-live__drop--2 { top: 31px; left: 66px; width: 3px; height: 3px; animation-delay: 0.45s; }
 .washer-live__drop--3 { top: 35px; left: 62px; animation-delay: 0.9s; }
+
+/* Dark tiles (washer opt-in dark mode): the deep-green ripple would vanish. */
+.map-dark .washer-live__ripple {
+  border-color: #2FC46C;
+  background: rgba(47, 196, 108, 0.2);
+}
 
 @keyframes washer-live-bob {
   0%, 100% { transform: translateY(0) scale(1.04, 0.96); }

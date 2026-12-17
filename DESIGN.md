@@ -407,11 +407,11 @@ Currently not implemented. When added: replace `y` transitions with instant opac
 ### Washer WorkerMap (`WorkerMap.jsx`)
 
 - Tile: CartoDB Dark (`dark_all`) in dark mode, CartoDB Positron (`light_all`) in light mode — see `src/lib/mapTheme.js`. The `<TileLayer>` is `key`'d on the URL so Leaflet re-mounts it cleanly when the theme flips.
-- Washer position: CSS-animated `washer-dot` (core + pulsing ring, `WasherMarker.css`)
+- Washer position: the **animated MULU washer pin** (`src/components/map/washerLiveIcon.js` + `WasherLiveMarker.css`, artwork `src/assets/washer-pin.webp` 216×276 @3x shown at 72×92, anchored on the pin tip). Shared with the consumer tracking map (`OrderTrackingMap`). CSS-only motion on inner elements: bob + landing squash and sway about the tip, a breathing ground shadow, two water ripples from the tip, drops from the spray; all off under `prefers-reduced-motion`. On WorkerMap it sits **below** the job pins (`zIndexOffset: -1000`) so a nearby payout pill is never hidden; `washer-marker-icon` adds the 1s GPS-glide transition.
 - Job pins: `job-pin-dot` 12×12px CSS dots
 - Route polyline: `color={routeColor(isDark)}`: `#2FC46C` (primary-500) on dark tiles, `#1DA85A` (primary-600) on light tiles. `weight=3`, `opacity=0.85`, `dashArray="6 8"` unchanged.
 - **Job pins are payout pills** (`.job-pin-pill`: ink pill, white `₪50`) when `WorkerMap` gets a `payout` prop (Dashboard passes `payoutForTier(profile.current_tier)`); without it they fall back to `.job-pin-dot`.
-- Marker contrast: the Leaflet container carries `map-light` / `map-dark` (`mapThemeClass(isDark)`). On `light_all` tiles, `.map-light` overrides in `WasherMarker.css` swap the washer dot core to `primary-700` with a `primary-800` halo.
+- Marker contrast: the Leaflet container carries `map-light` / `map-dark` (`mapThemeClass(isDark)`). On `light_all` tiles, `.map-light` overrides in `WasherMarker.css` darken the job dots to `primary-700`; on `dark_all` tiles `.map-dark` brightens the washer pin's ripple to `primary-500`.
 - Map chrome: the washer online pill is a fixed **ink** pill (avatar, status, switch, menu) in both themes; the earnings chip is a white `shadow-float` tile.
 - Suspense fallback: `<MapBG dark={isDark} className="absolute inset-0 w-full h-full" />` while lazy chunk loads — light/dark to match.
 
