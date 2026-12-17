@@ -65,6 +65,19 @@ describe('iOS native shell settings', () => {
     expect(orientations).not.toMatch(/Landscape/)
     expect(plist).toMatch(/<key>ITSAppUsesNonExemptEncryption<\/key>\s*<false\/>/)
   })
+
+  // Apple ITMS-90683 (Dec 2026): @capacitor/geolocation's bundled
+  // IONGeolocationLib references requestAlwaysAuthorization, so App Store
+  // Connect's static scan demands the "Always" purpose string even though the
+  // plugin only ever requests .whenInUse. Keep both keys, and keep location out
+  // of UIBackgroundModes so the "only while open" wording stays true.
+  it('Info.plist has both location purpose strings and no background location mode', () => {
+    const plist = read('ios/App/App/Info.plist')
+    expect(plist).toMatch(/<key>NSLocationWhenInUseUsageDescription<\/key>\s*<string>[^<]+<\/string>/)
+    expect(plist).toMatch(/<key>NSLocationAlwaysAndWhenInUseUsageDescription<\/key>\s*<string>[^<]+<\/string>/)
+    const modes = plist.match(/<key>UIBackgroundModes<\/key>\s*<array>([\s\S]*?)<\/array>/)?.[1] ?? ''
+    expect(modes).not.toMatch(/<string>location<\/string>/)
+  })
 })
 
 // iOS 27 stops apps built with the iOS 27 SDK at launch unless they adopt the

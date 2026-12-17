@@ -4,6 +4,8 @@
 <dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>המיקום משמש לשיבוץ שוטף קרוב אליך, ניווט אל הרכב ואימות הגעה.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>המיקום משמש לשיבוץ שוטף קרוב אליך, ניווט אל הרכב ואימות הגעה. האפליקציה משתמשת במיקום רק כשהיא פתוחה.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>המצלמה משמשת לצילום הרכב לפני ואחרי השטיפה ולאימות זהות השוטף.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

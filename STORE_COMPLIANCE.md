@@ -58,7 +58,7 @@ English equivalents (if a localized `InfoPlist.strings` is added):
 - `NSLocationWhenInUseUsageDescription` — *"Location is used to match a nearby washer, navigate to your car, and verify arrival."*
 - `NSCameraUsageDescription` — *"The camera is used to photograph the car before and after the wash."*
 
-No background-location key (`NSLocationAlwaysAndWhenInUseUsageDescription`) is needed under the current foreground-only model. Push notifications on iOS require the **Push Notifications** capability + APNs key (no Info.plist string).
+`NSLocationAlwaysAndWhenInUseUsageDescription` **is present too** (he: *"המיקום משמש לשיבוץ שוטף קרוב אליך, ניווט אל הרכב ואימות הגעה. האפליקציה משתמשת במיקום רק כשהיא פתוחה."* / en: *"…The app only uses location while it's open."*). Apple's upload scan (ITMS-90683, Dec 2026) requires it because `@capacitor/geolocation`'s bundled IONGeolocationLib references `requestAlwaysAuthorization`, even though the plugin only ever requests **when-in-use**. The app never prompts for "Always" and has no `location` entry in `UIBackgroundModes`, so the foreground-only model is unchanged (pinned by `iosShell.contract.test.jsx`). Push notifications on iOS require the **Push Notifications** capability + APNs key (no Info.plist string).
 
 ---
 

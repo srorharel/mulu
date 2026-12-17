@@ -86,8 +86,10 @@ History*. Confirm with the processor before submitting.
   the permission usage string (already present: `NSMicrophoneUsageDescription` /
   manifest `RECORD_AUDIO`). If you ever launch with calls **OFF**, remove the mic
   permission so the binary matches these declarations.
-- **No background location** is declared, so neither the Play background-location
-  declaration form nor `NSLocationAlwaysAndWhenInUse` is required.
+- **No background location** is declared, so the Play background-location declaration
+  form is not required. The iOS `NSLocationAlwaysAndWhenInUseUsageDescription` string *is*
+  present, only because Apple's upload scan demands it for a symbol inside the geolocation
+  plugin (ITMS-90683); the app never requests "Always" access.
 - Whatever you tick here must match the **permissions actually in the shipped binary** and
   the **permission usage strings** — a mismatch is a common rejection/Data-safety-warning.
 
