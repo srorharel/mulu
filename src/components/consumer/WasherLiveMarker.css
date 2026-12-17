@@ -1,0 +1,136 @@
+/* ── Live washer marker (consumer tracking map) ──────────────────────────────
+   The MULU washer-pin artwork (src/assets/washer-pin.webp, 216×276 @3x),
+   shown at 72×92 and anchored on the pin tip (34, 90) = the washer's GPS point.
+   Leaflet positions the outer .order-washer-marker with transform, so every
+   animation lives on inner elements. Only transform/opacity animate
+   (compositor-only, cheap on Android WebView). The motion:
+     · the pin bobs + softly squashes on "landing", and sways about its tip
+     · its ground shadow shrinks/fades as it lifts
+     · two staggered water ripples spread from the tip
+     · drops fall from the pressure-washer spray
+   Everything stops under prefers-reduced-motion.
+   ──────────────────────────────────────────────────────────────────────── */
+.order-washer-marker {
+  background: none !important;
+  border: none !important;
+}
+
+.washer-live {
+  position: relative;
+  width: 72px;
+  height: 92px;
+  pointer-events: none;
+}
+
+/* Ground layer: a zero-size point on the pin tip; children centre on it. */
+.washer-live__ground {
+  position: absolute;
+  left: 34px;
+  top: 90px;
+  width: 0;
+  height: 0;
+}
+
+.washer-live__shadow {
+  position: absolute;
+  left: -14px;
+  top: -4px;
+  width: 28px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(15, 26, 20, 0.4), rgba(15, 26, 20, 0));
+  animation: washer-live-shadow 1.8s ease-in-out infinite;
+}
+
+.washer-live__ripple {
+  position: absolute;
+  left: -30px;
+  top: -10px;
+  width: 60px;
+  height: 20px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid #0F8544;          /* primary-700: reads on the pale tiles */
+  background: rgba(47, 196, 108, 0.16);
+  opacity: 0;
+  transform: scale(0.25);
+  animation: washer-live-ripple 2.4s ease-out infinite;
+}
+.washer-live__ripple--late {
+  animation-delay: 1.2s;
+}
+
+/* Pin: bob (outer) + sway (inner), both pivoting on the tip. */
+.washer-live__bob {
+  position: absolute;
+  inset: 0;
+  transform-origin: 34px 90px;
+  animation: washer-live-bob 1.8s ease-in-out infinite;
+}
+
+.washer-live__sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: 34px 90px;
+  animation: washer-live-sway 3.6s ease-in-out infinite;
+}
+
+.washer-live__pin {
+  display: block;
+  width: 72px;
+  height: 92px;
+  -webkit-user-drag: none;
+  user-select: none;
+  filter: drop-shadow(0 3px 4px rgba(15, 26, 20, 0.22));
+}
+
+/* Drops leaving the spray on the pin's right edge. */
+.washer-live__drop {
+  position: absolute;
+  left: 64px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0 28%, #8fd3f4 32%, #3ea6dc 100%);
+  opacity: 0;
+  animation: washer-live-drop 1.35s ease-in infinite;
+}
+.washer-live__drop--1 { top: 27px; }
+.washer-live__drop--2 { top: 31px; left: 66px; width: 3px; height: 3px; animation-delay: 0.45s; }
+.washer-live__drop--3 { top: 35px; left: 62px; animation-delay: 0.9s; }
+
+@keyframes washer-live-bob {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.96); }
+  14%      { transform: translateY(-1px) scale(1, 1); }
+  50%      { transform: translateY(-7px) scale(0.99, 1.01); }
+}
+
+@keyframes washer-live-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50%      { transform: rotate(2.5deg); }
+}
+
+@keyframes washer-live-shadow {
+  0%, 100% { transform: scale(1);    opacity: 1; }
+  50%      { transform: scale(0.65); opacity: 0.5; }
+}
+
+@keyframes washer-live-ripple {
+  0%   { transform: scale(0.25); opacity: 0.9; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+
+@keyframes washer-live-drop {
+  0%   { transform: translate(0, 0) scale(0.6);   opacity: 0; }
+  15%  { opacity: 1; }
+  50%  { transform: translate(6px, 4px) scale(1); }
+  100% { transform: translate(10px, 17px) scale(0.9); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .washer-live__bob,
+  .washer-live__sway,
+  .washer-live__shadow { animation: none; }
+  .washer-live__ripple,
+  .washer-live__drop { display: none; }
+}

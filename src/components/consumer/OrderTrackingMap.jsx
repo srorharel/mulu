@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import { useTheme } from '../../hooks/useTheme.js'
 import { mapTiles, routeColor, mapThemeClass } from '../../lib/mapTheme.js'
 import { lerpLatLng } from '../../lib/geo.js'
+import { WASHER_LIVE_ICON } from './washerLiveIcon.js'
 
 const DEFAULT_CENTER = [31.7683, 35.2137] // Jerusalem fallback
 const JOB_ZOOM       = 15
@@ -19,18 +20,6 @@ function validCoord(lat, lng) {
 }
 
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
-
-// Ink washer marker with a white ring (MULU Fresh) — reads on light tiles.
-const WASHER_ICON = L.divIcon({
-  html:
-    '<div style="width:38px;height:38px;border-radius:9999px;background:#0F1A14;' +
-    'border:3px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,0.3);display:flex;' +
-    'align-items:center;justify-content:center;color:#fff;font-weight:800;' +
-    'font-size:14px;font-family:\'Heebo Variable\',Heebo,system-ui,sans-serif;">W</div>',
-  iconSize:   [38, 38],
-  iconAnchor: [19, 19],
-  className:  'order-washer-marker',
-})
 
 // Concentric-ring destination pin — mirrors the old static-SVG destination marker.
 const JOB_PIN_ICON = L.divIcon({
@@ -83,7 +72,7 @@ function WasherTweenLayer({ washerLocation, jobLat, jobLng, isDark }) {
     function draw(p) {
       if (!markerRef.current) {
         markerRef.current = L.marker([p.lat, p.lng], {
-          icon: WASHER_ICON, zIndexOffset: 1000, interactive: false,
+          icon: WASHER_LIVE_ICON, zIndexOffset: 1000, interactive: false,
         }).addTo(map)
       } else {
         markerRef.current.setLatLng([p.lat, p.lng])
@@ -106,9 +95,10 @@ function WasherTweenLayer({ washerLocation, jobLat, jobLng, isDark }) {
       draw(target)
       if (hasJob && !fittedRef.current) {
         fittedRef.current = true
+        // The washer pin stands ~92px tall above its tip → extra top room.
         map.fitBounds(
           L.latLngBounds([target.lat, target.lng], [jobLat, jobLng]),
-          { padding: [70, 70], animate: true, duration: 0.6 },
+          { paddingTopLeft: [60, 110], paddingBottomRight: [60, 60], animate: true, duration: 0.6 },
         )
       }
       return
