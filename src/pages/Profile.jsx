@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
-  LogOut, User, MessageCircle, Settings, FileText, Car, ChevronRight,
+  LogOut, User, MessageCircle, Settings, FileText, Car, ChevronRight, Gift,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -229,6 +229,12 @@ export default function Profile() {
                     icon={<Car className="h-[18px] w-[18px]" />}
                     label={t('profile.vehicles')}
                     onClick={() => navigate('/profile/vehicles')}
+                  />
+                  <LinkRow
+                    divider
+                    icon={<Gift className="h-[18px] w-[18px]" />}
+                    label={t('profile.inviteFriends')}
+                    onClick={() => navigate('/invite')}
                   />
                   <LinkRow
                     divider

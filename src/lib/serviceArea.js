@@ -1,11 +1,14 @@
-// Service-area geofence for the pilot launch.
+// Service-area geofence.
 //
-// During the pilot, MULU operates in the city of Holon only. Orders may only be
-// booked for a location inside the Holon municipal boundary. This is enforced
-// client-side at booking time (see consumer/Home.jsx); there is no server check,
-// so this is a UX gate, not a security boundary.
+// MULU takes orders only inside the cities it serves. Since ADR-045 the list of
+// cities (with boundaries + an is_open switch) lives in the service_cities
+// table, read by useServiceCities(); opening a city is a switch in the admin
+// app, no app release. This is enforced client-side at booking time (see
+// consumer/Order.jsx); there is no server check, so it is a UX gate, not a
+// security boundary.
 //
-// HOLON_BOUNDARY is Holon's administrative boundary from OpenStreetMap
+// HOLON_BOUNDARY is the offline / first-launch fallback (the same ring is seeded
+// into service_cities by migration 0136). Holon's administrative boundary from OpenStreetMap
 // (relation 1382460), as [lng, lat] pairs — GeoJSON ring order. Pulled via
 // Nominatim polygon_geojson and rounded to ~0.1 m. Following the real municipal
 // line (rather than a bounding box) keeps neighbouring Bat Yam / Tel Aviv / Azor
@@ -161,14 +164,17 @@ const HOLON_BOUNDARY = [
   [34.755286,32.002018],
 ]
 
-// Axis-aligned bounding box — a cheap reject before the full ray-cast.
-const BBOX = HOLON_BOUNDARY.reduce(
-  (b, [lng, lat]) => ({
-    minLng: Math.min(b.minLng, lng), maxLng: Math.max(b.maxLng, lng),
-    minLat: Math.min(b.minLat, lat), maxLat: Math.max(b.maxLat, lat),
-  }),
-  { minLng: Infinity, maxLng: -Infinity, minLat: Infinity, maxLat: -Infinity },
-)
+// Axis-aligned bounding box of a [lng, lat] ring — a cheap reject before the
+// full ray-cast.
+function bboxOf(ring) {
+  return ring.reduce(
+    (b, [lng, lat]) => ({
+      minLng: Math.min(b.minLng, lng), maxLng: Math.max(b.maxLng, lng),
+      minLat: Math.min(b.minLat, lat), maxLat: Math.max(b.maxLat, lat),
+    }),
+    { minLng: Infinity, maxLng: -Infinity, minLat: Infinity, maxLat: -Infinity },
+  )
+}
 
 // Ray-casting point-in-polygon. (lat, lng) order in, [lng, lat] ring.
 function pointInRing(lat, lng, ring) {
@@ -184,16 +190,46 @@ function pointInRing(lat, lng, ring) {
   return inside
 }
 
-/**
- * True when the coordinate falls inside Holon's municipal boundary.
- * Returns false for null/NaN input (no location = not bookable).
- */
-export function isInServiceArea(lat, lng) {
-  if (lat == null || lng == null || Number.isNaN(lat) || Number.isNaN(lng)) return false
-  if (lng < BBOX.minLng || lng > BBOX.maxLng || lat < BBOX.minLat || lat > BBOX.maxLat) return false
-  return pointInRing(lat, lng, HOLON_BOUNDARY)
+const bboxCache = new WeakMap()
+function inRing(lat, lng, ring) {
+  if (!Array.isArray(ring) || ring.length < 4) return false
+  let b = bboxCache.get(ring)
+  if (!b) { b = bboxOf(ring); bboxCache.set(ring, b) }
+  if (lng < b.minLng || lng > b.maxLng || lat < b.minLat || lat > b.maxLat) return false
+  return pointInRing(lat, lng, ring)
 }
 
-// The single city we serve during the pilot. Kept as a constant so copy/keys
-// stay in sync if a second city is added later.
+function badCoord(lat, lng) {
+  return lat == null || lng == null || Number.isNaN(lat) || Number.isNaN(lng)
+}
+
+// Fallback when the city list hasn't loaded (first launch offline): exactly the
+// pilot behaviour, Holon only.
+export const FALLBACK_CITIES = [
+  { id: null, slug: 'holon', name_he: 'חולון', name_en: 'Holon', is_open: true, boundary: HOLON_BOUNDARY },
+]
+
+/**
+ * True when the coordinate is inside a city MULU serves.
+ * `cities` = rows from the service_cities table (ADR-045); omitted or empty →
+ * the embedded Holon boundary. Returns false for null/NaN input (no location =
+ * not bookable).
+ */
+export function isInServiceArea(lat, lng, cities) {
+  if (badCoord(lat, lng)) return false
+  const list = Array.isArray(cities) && cities.length ? cities : FALLBACK_CITIES
+  return list.some(c => c.is_open && inRing(lat, lng, c.boundary))
+}
+
+/**
+ * The city (open or not) whose boundary contains the coordinate, or null.
+ * Used to name the city on the waitlist card ("we're not in Bat Yam yet").
+ */
+export function findCity(lat, lng, cities) {
+  if (badCoord(lat, lng)) return null
+  const list = Array.isArray(cities) && cities.length ? cities : FALLBACK_CITIES
+  return list.find(c => inRing(lat, lng, c.boundary)) ?? null
+}
+
+// The first city we served. Kept as a constant for copy that names the pilot.
 export const SERVICE_AREA_CITY = 'Holon'

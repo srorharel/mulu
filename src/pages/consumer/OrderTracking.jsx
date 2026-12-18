@@ -521,10 +521,12 @@ export default function OrderTracking() {
                 <p dir="ltr" className="text-[18px] font-extrabold text-ink tracking-[-0.3px] tabular-nums">₪{order.total_price}</p>
                 {Number(order.discount_amount) > 0 && (
                   <p className="text-[12px] font-semibold text-primary-700 dark:text-accent">
-                    {t('consumer.tracking.firstWashDiscount', {
-                      percent: order.discount_percent,
-                      amount:  Number(order.discount_amount),
-                    })}
+                    {order.credit_id
+                      ? t('consumer.tracking.referralCredit', { amount: Number(order.discount_amount) })
+                      : t('consumer.tracking.firstWashDiscount', {
+                          percent: order.discount_percent,
+                          amount:  Number(order.discount_amount),
+                        })}
                   </p>
                 )}
               </div>

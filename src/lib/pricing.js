@@ -25,6 +25,17 @@ export function applyFirstWashDiscount(total) {
   return { total: total - discount, discount }
 }
 
+// Invite-a-friend credit (ADR-046). Display-only mirror of the credit block in
+// validate_order_prices (migration 0137): one credit per order, only when the
+// first-wash discount does NOT apply (they never stack), capped at the
+// platform fee so the washer's pay is untouched. The DB decides the real price.
+export const REFERRAL_CREDIT_ILS = 25
+
+export function applyReferralCredit(total, credit, platformFee) {
+  const discount = Math.max(0, Math.min(Number(credit) || 0, Number(platformFee) || 0, Number(total) || 0))
+  return { total: total - discount, discount }
+}
+
 // Consumer cancellation fee (Consumer Terms §7.2). Display-only mirror of the
 // server-side rule in transition_order_status (migration 0116): a fixed 50 ₪ —
 // capped at the order total — when the consumer cancels after the washer is

@@ -91,6 +91,8 @@ Notification payloads include a `data.route` field. On notification tap (`pushNo
 | `new_chat_message` (to consumer) | consumer | `/order/{order_id}` | Chat sheet is accessible from order tracking |
 | `new_chat_message` (to washer) | washer | `/washer/job/{order_id}` | Chat sheet is accessible from job drawer |
 | `new_job_nearby` | washer | `/washer` | *(deferred — see Known Follow-ups)* |
+| `service_area_open` | consumer (waitlisted) | `/book` | Sent once per person by `admin_notify_waitlist()` (0136) when the admin opens their city. Opt-in by joining the list, so not gated by `promos_enabled`. Data: `city_he`, `city_en`. |
+| `referral_reward` | consumer (inviter) | `/invite` | Fired by `reward_referral_on_completion()` (0137) when the invited friend's first order completes: ₪25 credit. Data: `friend_name` (first name), `amount`. |
 
 ### Cancellation Branching
 

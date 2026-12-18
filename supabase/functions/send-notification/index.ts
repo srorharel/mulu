@@ -21,6 +21,8 @@ type EventType =
   | 'admin_broadcast'
   | 'legal_update'
   | 'incoming_call'
+  | 'service_area_open'
+  | 'referral_reward'
 
 interface SendPayload {
   user_id: string
@@ -184,6 +186,35 @@ const COPY: Record<EventType, Record<string, CopyEntry>> = {
     en: { title: 'Incoming call', body: (d) => `${d.from_name || 'Someone'} is calling you` },
     he: { title: 'שיחה נכנסת',     body: (d) => `${d.from_name || 'מישהו'} מתקשר אליך` },
   },
+  service_area_open: {
+    // Sent once per waitlisted consumer by admin_notify_waitlist() (migration
+    // 0136) when the admin opens their city. They asked for it, so it is not
+    // gated by promos_enabled.
+    en: {
+      title: (d) => `MULU is now in ${d.city_en || d.city_he || 'your city'}`,
+      body:  'Our washers have arrived. Book a wash whenever you like.',
+    },
+    he: {
+      title: (d) => `MULU הגיעה ל${d.city_he || 'עיר שלכם'}`,
+      body:  'השוטפים שלנו כבר בעיר. אפשר להזמין שטיפה מתי שנוח לכם.',
+    },
+  },
+  referral_reward: {
+    // Inviter's ₪25 credit, fired by reward_referral_on_completion() (0137)
+    // when the invited friend's first wash completes.
+    en: {
+      title: (d) => `You earned ₪${d.amount || '25'}`,
+      body:  (d) => d.friend_name
+        ? `${d.friend_name} finished a first wash. ₪${d.amount || '25'} comes off your next wash.`
+        : `Your friend finished a first wash. ₪${d.amount || '25'} comes off your next wash.`,
+    },
+    he: {
+      title: (d) => `קיבלתם ₪${d.amount || '25'} זיכוי`,
+      body:  (d) => d.friend_name
+        ? `השטיפה הראשונה של ${d.friend_name} הושלמה. ₪${d.amount || '25'} יורדים מהשטיפה הבאה שלכם.`
+        : `השטיפה הראשונה של החבר שהזמנתם הושלמה. ₪${d.amount || '25'} יורדים מהשטיפה הבאה שלכם.`,
+    },
+  },
 }
 
 // ── Route map (server-side fallback; trigger pre-computes data.route) ─────────
@@ -218,6 +249,10 @@ function routeFor(event_type: EventType, data: Record<string, string>): string {
            : '/legal/privacy'
     case 'incoming_call':
       return data.route ?? '/home'
+    case 'service_area_open':
+      return data.route ?? '/book'
+    case 'referral_reward':
+      return data.route ?? '/invite'
     default:
       return '/home'
   }

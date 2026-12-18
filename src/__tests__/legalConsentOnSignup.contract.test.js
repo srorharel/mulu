@@ -49,7 +49,10 @@ describe('handle_new_user seeds legal consent (0121)', () => {
 })
 
 describe('0121 backfills existing accounts', () => {
-  const { sql } = latestMigrationDefining('handle_new_user')
+  // The backfill was a one-time data fix that lives in 0121 itself; later
+  // migrations that redefine handle_new_user (e.g. 0137's invite code) don't
+  // repeat it, so read 0121 directly rather than the latest redefinition.
+  const sql = readFn('supabase/migrations/0121_seed_legal_consent_on_signup.sql')
   const norm = normalize(stripComments(sql))
 
   it('backfills existing consumer/washer profiles without overwriting prior acks', () => {

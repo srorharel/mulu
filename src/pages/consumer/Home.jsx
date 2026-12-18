@@ -9,6 +9,7 @@ import { supabase } from '../../lib/supabase.js'
 import { FIRST_WASH_DISCOUNT_PERCENT } from '../../lib/pricing.js'
 import { useConsumerActiveOrders } from '../../hooks/useConsumerActiveOrders.js'
 import { useFirstWashDiscount } from '../../hooks/useFirstWashDiscount.js'
+import { useServiceCities } from '../../hooks/useServiceCities.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import PageShell from '../../components/ui/PageShell.jsx'
 import GlassCard from '../../components/ui/GlassCard.jsx'
@@ -17,6 +18,7 @@ import WashMark from '../../components/ui/WashMark.jsx'
 import IsraeliPlate from '../../components/ui/IsraeliPlate.jsx'
 import { formatPlate } from '../../lib/formatPlate.js'
 import Editable from '../../components/editable/Editable.jsx'
+import WaitlistSheet from '../../components/consumer/WaitlistSheet.jsx'
 
 // Derive up to 2 initials from profile.full_name, falling back to the email prefix.
 function getInitials(profile, user) {
@@ -81,6 +83,8 @@ export default function ConsumerHome() {
 
   // Last completed wash — drives the re-wash nudge (null = none yet → new user).
   const [lastWashAt, setLastWashAt] = useState(null)
+  const [waitlistOpen, setWaitlistOpen] = useState(false)
+  const serviceCities = useServiceCities()
   useEffect(() => {
     if (!user?.id) return
     supabase
@@ -122,6 +126,16 @@ export default function ConsumerHome() {
     { icon: ShieldCheck, title: t('consumer.home.hub.why.verifiedTitle'), body: t('consumer.home.hub.why.verifiedBody') },
     { icon: Lock,        title: t('consumer.home.hub.why.secureTitle'),   body: t('consumer.home.hub.why.secureBody') },
   ]
+
+  // "Currently serving Holon" — names come from service_cities (ADR-045), so the
+  // line updates itself when a city opens. Before the list loads: the pilot copy.
+  const openCityNames = serviceCities.filter(c => c.is_open).map(c => c.name_he)
+  let serviceAreaLine = t('consumer.home.hub.serviceArea')
+  if (openCityNames.length) {
+    let cities = openCityNames.join(', ')
+    try { cities = new Intl.ListFormat('he', { type: 'conjunction' }).format(openCityNames) } catch { /* old WebView */ }
+    serviceAreaLine = t('consumer.home.hub.serviceAreaCities', { cities })
+  }
 
   const vehicleLabel = topVehicle
     ? [topVehicle.make, topVehicle.model].filter(Boolean).join(' ')
@@ -293,6 +307,25 @@ export default function ConsumerHome() {
             </Editable>
           )}
 
+          {/* Invite friends — give ₪25, get ₪25 (ADR-046) */}
+          <MotionButton
+            type="button"
+            onClick={() => navigate('/invite')}
+            className="flex flex-col gap-3 w-full text-start rounded-[22px] bg-primary-50 border border-primary-100 p-4"
+          >
+            <span className="flex items-center gap-3 w-full">
+              <IconTile icon={Gift} className="w-11 h-11 rounded-[14px] bg-primary-100 text-primary-800" />
+              <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                <span className="text-[17px] font-extrabold text-primary-800 leading-tight">{t('consumer.home.hub.invite.title')}</span>
+                <span className="text-[14px] text-ink leading-snug">{t('consumer.home.hub.invite.body')}</span>
+              </span>
+            </span>
+            <span className="self-start inline-flex items-center gap-2 h-10 px-4 rounded-full bg-onbrand text-white text-[14px] font-bold">
+              {t('consumer.home.hub.invite.cta')}
+              <ArrowLeft className="h-4 w-4 text-primary-500 ltr:rotate-180" strokeWidth={2.4} />
+            </span>
+          </MotionButton>
+
           {/* Why MULU — three equal tiles */}
           <section className="flex flex-col gap-2.5 pt-1">
             <h2 className="text-[18px] font-bold text-ink px-1">{t('consumer.home.hub.whyTitle')}</h2>
@@ -307,13 +340,23 @@ export default function ConsumerHome() {
             </div>
           </section>
 
-          {/* Service-area note */}
-          <div className="flex items-center justify-center gap-1.5 text-ink-subtle pt-1 pb-2">
-            <MapPin className="h-3.5 w-3.5" />
-            <p className="text-[13px] font-medium">{t('consumer.home.hub.serviceArea')}</p>
+          {/* Service-area note + waitlist for everyone else (ADR-045) */}
+          <div className="flex flex-col items-center gap-0.5 pt-1 pb-2">
+            <div className="flex items-center justify-center gap-1.5 text-ink-muted">
+              <MapPin className="h-3.5 w-3.5" />
+              <p className="text-[13px] font-medium">{serviceAreaLine}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setWaitlistOpen(true)}
+              className="min-h-[44px] px-3 text-[14px] font-bold text-primary-700 underline underline-offset-[3px]"
+            >
+              {t('consumer.home.hub.waitlistLink')}
+            </button>
           </div>
         </div>
       </div>
+      <WaitlistSheet open={waitlistOpen} onClose={() => setWaitlistOpen(false)} cities={serviceCities} />
     </PageShell>
   )
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { FileText, Image, Megaphone, SlidersHorizontal, LogOut, Download, ClipboardList, Users as UsersIcon, Palette, Menu, History as HistoryIcon, MessagesSquare, Settings as SettingsIcon, ReceiptText } from 'lucide-react'
+import { FileText, Image, Megaphone, SlidersHorizontal, LogOut, Download, ClipboardList, Users as UsersIcon, Palette, Menu, History as HistoryIcon, MessagesSquare, Settings as SettingsIcon, ReceiptText, MapPinned } from 'lucide-react'
 import { useAuth } from '../context/AuthContext.jsx'
 import { supabase } from '../lib/supabase.js'
 import AdminBackground from '../components/AdminBackground.jsx'
@@ -16,6 +16,7 @@ import DesignEditor from './DesignEditor.jsx'
 import History from './History.jsx'
 import Settings from './Settings.jsx'
 import Receipts from './Receipts.jsx'
+import Waitlist from './Waitlist.jsx'
 
 // Tabs grouped into labelled sections so the rail reads as four scannable
 // clusters instead of one flat list of eleven. Flattened into TABS below for
@@ -24,6 +25,7 @@ const NAV_GROUPS = [
   { id: 'operations', items: [
     { id: 'jobs',       icon: ClipboardList,     page: Jobs       },
     { id: 'users',      icon: UsersIcon,         page: Users      },
+    { id: 'waitlist',   icon: MapPinned,         page: Waitlist   },
   ] },
   { id: 'communication', items: [
     { id: 'chats',      icon: MessagesSquare,    page: Chats      },

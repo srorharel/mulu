@@ -183,7 +183,7 @@ async function buildInvoicePdf(r: any): Promise<Uint8Array> {
   drawR(`שטיפת רכב — ${carLabel}`, y); drawL(money(gross), y); y -= 20
   if (Number(r.discount_amount) > 0) {
     const DISC = rgb(0.086, 0.64, 0.29)
-    drawR('הנחת שטיפה ראשונה', y, { color: DISC })
+    drawR(r.discount_label || 'הנחת שטיפה ראשונה', y, { color: DISC })
     drawL(`-${money(r.discount_amount)}`, y, { color: DISC })
     y -= 20
   }
@@ -219,7 +219,7 @@ function renderReceiptHtml(r: any, hasPdf = false): string {
   const phone      = escapeHtml(r.business_phone ?? '')
   const footer     = escapeHtml(r.footer_text ?? '')
   const discount   = Number(r.discount_amount) > 0
-    ? `<tr><td style="padding:6px 0;color:#16a34a;text-align:right;">הנחת שטיפה ראשונה</td><td style="padding:6px 0;color:#16a34a;text-align:left;">-${ils(r.discount_amount)}</td></tr>`
+    ? `<tr><td style="padding:6px 0;color:#16a34a;text-align:right;">${escapeHtml(r.discount_label || 'הנחת שטיפה ראשונה')}</td><td style="padding:6px 0;color:#16a34a;text-align:left;">-${ils(r.discount_amount)}</td></tr>`
     : ''
 
   // Gmail strips <html>/<body> tags (and their dir attribute) when rendering,
@@ -299,6 +299,15 @@ Deno.serve(async (req) => {
     .from('receipts').select('*').eq('id', receipt_id).single()
   if (error || !receipt) {
     return new Response(JSON.stringify({ error: 'receipt_not_found' }), { status: 404 })
+  }
+
+  // Which discount the order got decides the line's label: an invite-a-friend
+  // credit (ADR-046, orders.credit_id) or the first-wash discount (ADR-040).
+  // Best-effort lookup — on any error the label falls back to the first-wash text.
+  if (Number(receipt.discount_amount) > 0 && receipt.order_id) {
+    const { data: ord } = await supabase
+      .from('orders').select('credit_id').eq('id', receipt.order_id).maybeSingle()
+    receipt.discount_label = ord?.credit_id ? 'זיכוי על הזמנת חבר' : 'הנחת שטיפה ראשונה'
   }
 
   async function markFailed(detail: string) {

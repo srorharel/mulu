@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -13,6 +13,8 @@ import { useAuth } from '../context/AuthContext.jsx'
 import GlassCard from '../components/ui/GlassCard.jsx'
 import AuthWelcome from '../components/ui/AuthWelcome.jsx'
 import MotionButton from '../components/ui/MotionButton.jsx'
+import { normalizeCode, lookupReferralCode, CODE_LENGTH } from '../lib/referral.js'
+import { REFERRAL_CREDIT_ILS } from '../lib/pricing.js'
 
 const CITY_SLUGS = ['holon', 'rishon_lezion', 'bat_yam']
 
@@ -40,6 +42,9 @@ const schema = z.object({
   serviceAreas:    z.array(z.string()).optional(),
   dealerNumber:    z.string().optional(),
   acceptedTerms:   z.boolean(),
+  // Optional invite code from a friend (ADR-046) — consumers only. Never blocks
+  // signup: an unknown code is simply ignored by handle_new_user.
+  referralCode:    z.string().optional(),
 }).refine(d => d.password === d.confirmPassword, {
   message: 'validation.passwordsDoNotMatch',
   path: ['confirmPassword'],
@@ -85,6 +90,14 @@ export default function SignUp({ role = 'consumer' }) {
   const [sentTo, setSentTo]           = useState('')
 
   const [areaSheetOpen, setAreaSheetOpen] = useState(false)
+  const [searchParams] = useSearchParams()
+  const [refInfo, setRefInfo] = useState(null)   // { status: 'found', name } | { status: 'unknown' }
+
+  // A friend's invite code arrives as ?ref=CODE (web) or is typed/pasted.
+  const initialRef = (() => {
+    if (isWasher) return ''
+    try { return normalizeCode(searchParams.get('ref') ?? sessionStorage.getItem('mulu_ref_code') ?? '') } catch { return '' }
+  })()
 
   const savedDraft = (() => {
     try { return JSON.parse(sessionStorage.getItem('washer_signup_draft') ?? 'null') } catch { return null }
@@ -102,6 +115,7 @@ export default function SignUp({ role = 'consumer' }) {
       serviceAreas: savedDraft?.serviceAreas ?? [],
       dealerNumber: savedDraft?.dealerNumber ?? '',
       acceptedTerms: false,
+      referralCode: initialRef,
     },
   })
   const selectedRole  = isWasher ? 'washer' : 'consumer'
@@ -111,6 +125,20 @@ export default function SignUp({ role = 'consumer' }) {
   const watchedPhone  = watch('phone')
   const watchedEmail  = watch('email')
   const watchedDealer = watch('dealerNumber')
+  const watchedRef    = watch('referralCode')
+
+  // Name the inviter once a full code is in ("Dana invited you"). Purely a
+  // reassurance line; the server re-checks the code at account creation.
+  useEffect(() => {
+    if (isWasher) return undefined
+    const clean = normalizeCode(watchedRef)
+    if (clean.length !== CODE_LENGTH) { setRefInfo(null); return undefined }
+    let active = true
+    lookupReferralCode(clean)
+      .then(name => { if (active) setRefInfo(name === null ? { status: 'unknown' } : { status: 'found', name }) })
+      .catch(() => { if (active) setRefInfo(null) })
+    return () => { active = false }
+  }, [watchedRef, isWasher])
 
   useEffect(() => {
     sessionStorage.setItem('washer_signup_draft', JSON.stringify({
@@ -159,6 +187,9 @@ export default function SignUp({ role = 'consumer' }) {
       // creation, so the user is NOT re-prompted by LegalUpdateModal right after
       // registering — it reappears only when a doc version is published.
       accepted_legal: data.acceptedTerms === true,
+      // Friend's invite code (consumers only) — handle_new_user links the
+      // referral + gives the ₪25 credit; an unknown code is ignored.
+      ...(!isWasher && normalizeCode(data.referralCode) ? { referral_code: normalizeCode(data.referralCode) } : {}),
     })
     if (error) {
       // Backstop for the rare case the project has enumeration protection OFF:
@@ -472,6 +503,37 @@ export default function SignUp({ role = 'consumer' }) {
                 </div>
                 {errors.confirmPassword && <p className="field-error">{t(errors.confirmPassword.message)}</p>}
               </div>
+
+              {/* Friend's invite code (consumers only, optional) */}
+              {!isWasher && (
+                <div>
+                  <label className="label" htmlFor="signup-referral">
+                    {t('signup.referral.label')}{' '}
+                    <span className="font-normal text-ink-muted">{t('signup.referral.optional')}</span>
+                  </label>
+                  <input
+                    id="signup-referral"
+                    className="input font-bold tracking-[2px]"
+                    dir="ltr"
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    maxLength={12}
+                    placeholder={t('signup.referral.placeholder')}
+                    {...register('referralCode')}
+                  />
+                  {refInfo?.status === 'found' && (
+                    <p className="mt-1.5 text-[13px] font-semibold text-primary-700 flex items-center gap-1.5">
+                      <Gift className="h-4 w-4 shrink-0" />
+                      {refInfo.name
+                        ? t('signup.referral.found', { name: refInfo.name, amount: REFERRAL_CREDIT_ILS })
+                        : t('signup.referral.foundNoName', { amount: REFERRAL_CREDIT_ILS })}
+                    </p>
+                  )}
+                  {refInfo?.status === 'unknown' && (
+                    <p className="mt-1.5 text-[13px] text-ink-muted">{t('signup.referral.unknown')}</p>
+                  )}
+                </div>
+              )}
 
               {/* Terms & privacy consent — required before account creation */}
               <div>

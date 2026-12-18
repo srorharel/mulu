@@ -38,6 +38,7 @@ import ConsumerOrder  from './pages/consumer/Order.jsx'
 import Checkout       from './pages/consumer/Checkout.jsx'
 import CheckoutReturn from './pages/consumer/CheckoutReturn.jsx'
 import PaymentMethods from './pages/consumer/PaymentMethods.jsx'
+import Invite         from './pages/consumer/Invite.jsx'
 import OrderTracking  from './pages/consumer/OrderTracking.jsx'
 import OrderHistory   from './pages/consumer/OrderHistory.jsx'
 import Vehicles         from './pages/consumer/Vehicles.jsx'
@@ -158,6 +159,7 @@ export function AppRouter() {
             <Route path="/profile/vehicles"  element={<Vehicles />} />
             <Route path="/profile/payment-methods" element={<PaymentMethods />} />
             <Route path="/profile/settings"  element={<ConsumerSettings />} />
+            <Route path="/invite"            element={<Invite />} />
           </Route>
         </Route>
 

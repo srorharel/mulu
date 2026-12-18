@@ -19,6 +19,7 @@ const AccessibilityStatement = lazy(() => import('./pages/AccessibilityStatement
 const LegalPage = lazy(() => import('./pages/LegalPage.jsx').then((m) => ({ default: m.LegalPage })))
 const AccountDeletionInfo = lazy(() => import('./pages/AccountDeletionInfo.jsx').then((m) => ({ default: m.AccountDeletionInfo })))
 const AuthConfirm = lazy(() => import('./pages/AuthConfirm.jsx').then((m) => ({ default: m.AuthConfirm })))
+const InviteLanding = lazy(() => import('./pages/InviteLanding.jsx').then((m) => ({ default: m.InviteLanding })))
 
 // SPA routing is handled by the Cloudflare Worker's single-page-application
 // not-found fallback (wrangler.toml): any unknown path serves index.html, and we
@@ -32,6 +33,7 @@ function currentRoute() {
   if (path === '/legal/terms') return <LegalPage docKey="terms" />
   if (path === '/account/delete') return <AccountDeletionInfo />
   if (path === '/auth/confirm') return <AuthConfirm />
+  if (/^\/r\/[^/]+$/.test(path)) return <InviteLanding />
   return null
 }
 

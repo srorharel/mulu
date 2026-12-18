@@ -4,10 +4,12 @@ import { ArrowLeft, Loader2, MapPin, Check, ParkingSquare, Car, Camera, Gift } f
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../../lib/supabase.js'
 import { useReverseGeocode } from '../../lib/geocode.js'
-import { isInServiceArea } from '../../lib/serviceArea.js'
-import { consumerBreakdown, priceForCategory, applyFirstWashDiscount, FIRST_WASH_DISCOUNT_PERCENT } from '../../lib/pricing.js'
+import { isInServiceArea, findCity } from '../../lib/serviceArea.js'
+import { consumerBreakdown, priceForCategory, applyFirstWashDiscount, applyReferralCredit, FIRST_WASH_DISCOUNT_PERCENT } from '../../lib/pricing.js'
 import { useGeolocation } from '../../hooks/useGeolocation.js'
 import { useFirstWashDiscount } from '../../hooks/useFirstWashDiscount.js'
+import { useServiceCities } from '../../hooks/useServiceCities.js'
+import { useReferralSummary } from '../../hooks/useReferralSummary.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { formatPlate } from '../../lib/formatPlate.js'
 import PageShell from '../../components/ui/PageShell.jsx'
@@ -20,6 +22,7 @@ import CarPhotoUpload from '../../components/consumer/CarPhotoUpload.jsx'
 import VehiclePickerSheet from '../../components/consumer/VehiclePickerSheet.jsx'
 import SaveVehicleDialog from '../../components/consumer/SaveVehicleDialog.jsx'
 import FirstWashGiftModal from '../../components/consumer/FirstWashGiftModal.jsx'
+import WaitlistCard from '../../components/consumer/WaitlistCard.jsx'
 import Editable from '../../components/editable/Editable.jsx'
 
 // Step badge for a booking card: a tinted icon tile while the step is open,
@@ -164,6 +167,8 @@ export default function ConsumerOrder() {
   const effectivePin = pin ?? gpsPosition
   const { address: pinAddress } = useReverseGeocode(effectivePin?.lat, effectivePin?.lng)
   const { eligible: firstWashEligible } = useFirstWashDiscount(user?.id)
+  const serviceCities = useServiceCities()
+  const { summary: referral } = useReferralSummary(user?.id)
 
   // One-time celebratory gift panel for a brand-new (first-wash-eligible) user.
   // Shown once per user; the "seen" flag is keyed by id so a shared device still
@@ -181,15 +186,26 @@ export default function ConsumerOrder() {
   }
 
   const { total: fullTotal } = consumerBreakdown(licenseData.category || 'private')
-  const consumerTotal = firstWashEligible ? applyFirstWashDiscount(fullTotal).total : fullTotal
+  // One discount per order, first-wash wins (mirrors validate_order_prices).
+  // Invite-a-friend credit preview (ADR-046) only when the first wash doesn't apply.
+  const creditPreview = !firstWashEligible && referral?.nextCredit > 0
+    ? applyReferralCredit(fullTotal, referral.nextCredit, priceForCategory(licenseData.category || 'private').platform)
+    : null
+  const hasCredit     = !!creditPreview && creditPreview.discount > 0
+  const consumerTotal = firstWashEligible
+    ? applyFirstWashDiscount(fullTotal).total
+    : hasCredit ? creditPreview.total : fullTotal
   const uploadedCount      = Object.values(photos).filter(Boolean).length
   const allPhotosUploaded  = uploadedCount === 4
   // Underground orders require access notes (no GPS arrival check — the washer
   // needs written directions). Enforced client-side per ADR-035 (no DB CHECK).
   const undergroundNotesMissing = isUnderground && !accessNotes.trim()
-  // Pilot: orders are only accepted inside Holon. Gate on the pin coordinates
+  // Orders are only accepted inside an OPEN city (service_cities, ADR-045;
+  // embedded Holon boundary until the list loads). Gate on the pin coordinates
   // (always present) rather than the geocoded city text (often empty/imprecise).
-  const outOfServiceArea = !!effectivePin && !isInServiceArea(effectivePin.lat, effectivePin.lng)
+  const outOfServiceArea = !!effectivePin && !isInServiceArea(effectivePin.lat, effectivePin.lng, serviceCities)
+  // Which known city the pin is in (for the waitlist card), if any.
+  const outsideCity = outOfServiceArea ? findCity(effectivePin.lat, effectivePin.lng, serviceCities) : null
   // The consumer must open the location sheet and confirm a precise address —
   // crucially a house number. Raw GPS can't tell the washer which house/entrance,
   // so a GPS pin alone (no confirmed `pin`) is not enough to book.
@@ -438,13 +454,21 @@ export default function ConsumerOrder() {
           </MotionButton>
           </Editable>
 
-          {/* Pilot service-area notice — shown when the chosen pin is outside Holon */}
+          {/* Outside every open city → waitlist instead of a dead-end warning.
+              The rest of the form fades (nothing to fill in for a city we don't serve). */}
           {outOfServiceArea && (
-            <div className="bg-warning-50 border border-warning-200 rounded-glass p-4">
-              <p className="text-[14px] text-warning-800">{t('consumer.home.outOfServiceArea')}</p>
-            </div>
+            <WaitlistCard
+              city={outsideCity}
+              pin={effectivePin}
+              addressCity={pin?.address_city ?? null}
+              onChangeAddress={() => setSheetOpen(true)}
+            />
           )}
 
+          <div
+            className={outOfServiceArea ? 'flex flex-col gap-3 opacity-40 pointer-events-none select-none' : 'contents'}
+            aria-hidden={outOfServiceArea || undefined}
+          >
           {/* ── Vehicle card ── */}
           <Editable id="consumer.home.vehiclePicker">
           <GlassCard className="px-4 pt-3.5 pb-4">
@@ -564,6 +588,8 @@ export default function ConsumerOrder() {
             )}
           </GlassCard>
 
+          </div>
+
           {/* Error */}
           {error && (
             <p role="alert" className="text-danger-600 text-[14px] bg-danger-50 border border-danger-400/30 rounded-glass p-3.5">{error}</p>
@@ -571,7 +597,9 @@ export default function ConsumerOrder() {
         </div>
       </div>
 
-      {/* ── Floating pay bar — always reachable at the bottom of the flow ── */}
+      {/* ── Floating pay bar — always reachable at the bottom of the flow (hidden
+            only outside the service area, where the waitlist card is the action) ── */}
+      {!outOfServiceArea && (
       <div
         className="fixed inset-x-3 z-30 rounded-[26px] bg-surface-elevated border border-edge shadow-float"
         style={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}
@@ -580,7 +608,7 @@ export default function ConsumerOrder() {
           <div className="flex-1 min-w-0">
             <div className="flex items-baseline gap-2 whitespace-nowrap">
               <span dir="ltr" className="text-[28px] font-extrabold text-ink tracking-[-0.6px] leading-none tabular-nums">₪{consumerTotal}</span>
-              {firstWashEligible && (
+              {(firstWashEligible || hasCredit) && (
                 <span dir="ltr" className="text-[15px] font-medium text-ink-subtle line-through tabular-nums">₪{fullTotal}</span>
               )}
             </div>
@@ -588,6 +616,12 @@ export default function ConsumerOrder() {
               <span className="inline-flex items-center gap-1 mt-1.5 h-[22px] px-2 rounded-full bg-primary-50 text-primary-800 text-[12px] font-bold whitespace-nowrap">
                 <Gift className="h-3 w-3" strokeWidth={2.4} />
                 {t('consumer.home.price.firstWashBadge', { percent: FIRST_WASH_DISCOUNT_PERCENT })}
+              </span>
+            )}
+            {hasCredit && (
+              <span className="inline-flex items-center gap-1 mt-1.5 h-[22px] px-2 rounded-full bg-primary-50 text-primary-800 text-[12px] font-bold whitespace-nowrap">
+                <Gift className="h-3 w-3" strokeWidth={2.4} />
+                {t('consumer.home.price.referralCreditBadge', { amount: creditPreview.discount })}
               </span>
             )}
           </div>
@@ -604,6 +638,7 @@ export default function ConsumerOrder() {
           </Editable>
         </div>
       </div>
+      )}
 
       <LocationSheet
         open={sheetOpen}

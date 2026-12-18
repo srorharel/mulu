@@ -75,7 +75,7 @@ export default function Checkout() {
     setLoading(true)
     supabase
       .from('orders')
-      .select('id, status, paid_at, service_type, car_type, car_make, car_model, car_year, car_color, car_plate, address_label, address_city, total_price')
+      .select('id, status, paid_at, service_type, car_type, car_make, car_model, car_year, car_color, car_plate, address_label, address_city, total_price, discount_amount, discount_percent, credit_id')
       .eq('id', id)
       .single()
       .then(({ data, error }) => {
@@ -277,6 +277,19 @@ export default function Checkout() {
               )}
 
               <div className="border-t border-glass-border my-3.5" />
+
+              {/* Discount line — the server decided it at insert (validate_order_prices):
+                  first-wash 30% (ADR-040) or an invite-a-friend credit (ADR-046). */}
+              {Number(order?.discount_amount) > 0 && (
+                <div className="flex items-center justify-between mb-3 text-[14px] font-semibold text-primary-700">
+                  <span>
+                    {order?.credit_id
+                      ? t('consumer.checkout.referralCreditLine')
+                      : t('consumer.checkout.firstWashLine', { percent: order?.discount_percent || 30 })}
+                  </span>
+                  <span dir="ltr" className="tabular-nums">-₪{Number(order.discount_amount)}</span>
+                </div>
+              )}
 
               <div className="flex items-end justify-between">
                 <div>

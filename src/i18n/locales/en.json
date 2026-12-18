@@ -146,6 +146,14 @@
     }
   },
   "signup": {
+    "referral": {
+      "label": "Invite code from a friend",
+      "optional": "(optional)",
+      "placeholder": "K7Q2XP",
+      "found": "{{name}} invited you. ₪{{amount}} off your second wash is waiting.",
+      "foundNoName": "Code accepted. ₪{{amount}} off your second wash is waiting.",
+      "unknown": "We couldn't find that code. Check it, or continue without it."
+    },
     "title": "Create account",
     "subtitle": "Join MULU",
     "customerTitle": "Welcome to MULU 👋",
@@ -235,6 +243,7 @@
     "updated": "Profile updated",
     "vehicles": "My vehicles",
     "settings": "Settings",
+    "inviteFriends": "Invite friends",
     "groups": {
       "account": "Your account"
     },
@@ -246,6 +255,88 @@
     }
   },
   "consumer": {
+    "waitlist": {
+      "titleCity": "We're not in {{city}} yet",
+      "titleArea": "We're not in this area yet",
+      "body": "We're expanding where people ask for us. Join the list and we'll let you know the day we arrive.",
+      "cityLabel": "Which city?",
+      "cityPlaceholder": "City name",
+      "waiting_one": "1 neighbour from {{city}} is already on the list",
+      "waiting_other": "{{count}} neighbours from {{city}} are already on the list",
+      "join": "Notify me when you arrive",
+      "changeAddress": "Choose another address",
+      "joinedTitle": "You're on the list!",
+      "joinedBody": "We'll notify you the moment we open in {{city}}. Every neighbour who joins brings that day closer.",
+      "joinedBodyArea": "We'll notify you the moment we reach your area.",
+      "joinedCount_one": "You're the first from {{city}} on the list",
+      "joinedCount_other": "{{count}} neighbours from {{city}} on the list, including you",
+      "share": "Tell your neighbours",
+      "shareText": "I'm waiting for MULU to come to {{city}}. A washer comes to your car and you don't leave home. The more neighbours sign up, the sooner they come: {{link}}",
+      "leave": "Remove me from the list",
+      "error": "We couldn't save that. Please try again.",
+      "sheet": {
+        "title": "Live in another city?",
+        "body": "Pick a city and we'll let you know the day we get there.",
+        "search": "Search for a city",
+        "useLocation": "Use my location",
+        "locating": "Finding your location…",
+        "locationOpen": "You're inside our service area. You can book a wash right now.",
+        "locationUnknown": "We couldn't tell the city. Type its name in the search.",
+        "locationFailed": "We couldn't find your location. Pick a city from the list.",
+        "nearby": "Cities",
+        "pickCity": "Pick a city",
+        "joinCity": "Notify me when you reach {{city}}",
+        "alreadyOn": "You're already on the {{city}} list.",
+        "done": "Great"
+      }
+    },
+    "invite": {
+      "title": "Invite friends",
+      "heroTitle": "Give <g>₪{{amount}}</g>. Get <g>₪{{amount}}</g>.",
+      "heroBody": "Friends who join through you get {{percent}}% off their first wash plus ₪{{amount}} off their second. You get ₪{{amount}} off your next wash after their first one.",
+      "codeLabel": "Your invite code",
+      "codeError": "We couldn't load your code. Try again in a moment.",
+      "copy": "Copy",
+      "copiedCode": "Code copied",
+      "copiedLink": "Message with the link copied. Paste it to your friends.",
+      "copyFailed": "We couldn't copy that. Please try again.",
+      "whatsapp": "Send on WhatsApp",
+      "share": "Share",
+      "shareText": "I'm inviting you to MULU: a washer comes to your car and you don't leave home. With my code {{code}} you get {{percent}}% off your first wash plus ₪{{amount}} off your second. {{link}}",
+      "steps": {
+        "send": "Send your friends the link",
+        "book": "They book a first wash",
+        "both": "You both get ₪{{amount}}"
+      },
+      "statsTitle": "Your invites",
+      "stats": {
+        "joined": "Signed up",
+        "washed": "Washed",
+        "credit": "Waiting for you"
+      },
+      "referredBy": "You joined on {{name}}'s invite.",
+      "redeem": {
+        "title": "Got a code from a friend?",
+        "placeholder": "K7Q2XP",
+        "submit": "Apply",
+        "ok": "Great! ₪{{amount}} off your second wash is waiting.",
+        "invalid": "We couldn't find that code. Check it and try again.",
+        "ownCode": "That's your own code. Send it to your friends.",
+        "alreadyReferred": "You already joined with a friend's code.",
+        "notEligible": "A code can only be added before your first wash.",
+        "error": "Something went wrong. Please try again."
+      },
+      "terms": {
+        "link": "Offer terms",
+        "title": "Offer terms",
+        "friend": "A friend who joins with your code gets ₪{{amount}} off their second wash, on top of {{percent}}% off their first.",
+        "you": "You get ₪{{amount}} once your friend completes a paid first wash.",
+        "apply": "The credit comes off your next wash automatically. It can't be combined with another discount on the same order and can't be exchanged for cash.",
+        "when": "The code is entered at signup or before the first order. You can't use your own code.",
+        "change": "MULU may change or end this offer.",
+        "close": "Got it"
+      }
+    },
     "home": {
       "title": "Book a wash",
       "subtitle": "Where's your car parked?",
@@ -306,7 +397,8 @@
         "totalVat": "Total",
         "vatBreakdown": "Includes {{rate}}% VAT (₪{{amount}})",
         "includesVat": "Includes {{rate}}% VAT (₪{{amount}})",
-        "firstWashBadge": "{{percent}}% off first wash"
+        "firstWashBadge": "{{percent}}% off first wash",
+        "referralCreditBadge": "₪{{amount}} friend credit"
       },
       "submit": {
         "needsPhotos": "Add all 4 vehicle photos to continue"
@@ -377,7 +469,14 @@
           "secureTitle": "Secure payment",
           "secureBody": "No cash, no hassle"
         },
-        "serviceArea": "Now serving Holon"
+        "serviceArea": "Now serving Holon",
+        "serviceAreaCities": "Now serving {{cities}}",
+        "waitlistLink": "Not in the area? Join the list",
+        "invite": {
+          "title": "Give ₪25, get ₪25",
+          "body": "For every friend who books a first wash, your next wash is ₪25 cheaper.",
+          "cta": "Invite friends"
+        }
       }
     },
     "checkout": {
@@ -393,6 +492,8 @@
       "linkError": "We couldn't load the payment page",
       "terminalPendingNote": "Clearing runs through a licensed, secured payment company",
       "acceptedCards": "We accept Visa · Mastercard · Isracard · American Express",
+      "firstWashLine": "First-wash discount ({{percent}}%)",
+      "referralCreditLine": "Credit for inviting a friend",
       "terms": {
         "label": "By paying, I accept the <terms>Terms of Use</terms> and <privacy>Privacy Policy</privacy>",
         "aria": "Accept the Terms of Use and Privacy Policy"
@@ -463,6 +564,7 @@
       },
       "total": "total",
       "firstWashDiscount": "Includes {{percent}}% first-wash discount (−₪{{amount}})",
+      "referralCredit": "Includes a friend credit (−₪{{amount}})",
       "etaAway": "~{{min}} min away",
       "locating": "Updating location…",
       "anotherCar": "Another car to wash",
